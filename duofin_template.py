@@ -41,6 +41,14 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .dark ::-webkit-scrollbar-thumb { background: #334155; }
 
+    .duofin-gradient {
+      background: linear-gradient(135deg, #7C3AED 0%, #EC4899 52%, #F97316 100%);
+    }
+
+    .duofin-soft-banner {
+      background: linear-gradient(135deg, rgba(124,58,237,0.08) 0%, rgba(236,72,153,0.09) 52%, rgba(249,115,22,0.09) 100%);
+    }
+
     .card-sheen {
       position: relative;
       overflow: hidden;
@@ -52,7 +60,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       left: -50%;
       width: 200%;
       height: 200%;
-      background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 55%);
+      background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 55%);
       pointer-events: none;
     }
 
@@ -63,28 +71,28 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   </style>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased flex flex-col h-full">
+<body class="bg-[#FDF8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased flex flex-col h-full">
 
-  <!-- TOP HEADER RESPONSIVO -->
-  <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2">
+  <!-- TOP HEADER -->
+  <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-100 dark:border-slate-800 px-3 sm:px-6 py-2">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="couple-avatar-slot" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-indigo-500/40 shrink-0 shadow-sm"></div>
+          <div id="couple-avatar-slot" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-pink-500 shrink-0 shadow-sm"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 id="header-page-title" class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight truncate">Início</h1>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 shrink-0">Natália & Karen</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-100 via-pink-100 to-orange-100 dark:from-purple-950 dark:via-pink-950 dark:to-orange-950 text-pink-700 dark:text-pink-300 shrink-0">Natália & Karen</span>
             </div>
             <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">DuoFin • Natália & Karen</p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 sm:hidden">
-          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Tema">
+          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-pink-50 dark:bg-slate-800 text-pink-600 dark:text-pink-300" title="Tema">
             <i id="theme-icon-mobile" data-lucide="moon" class="w-4 h-4"></i>
           </button>
-          <button onclick="openTransactionModal()" class="flex items-center gap-1 bg-indigo-600 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm">
+          <button onclick="openTransactionModal()" class="flex items-center gap-1 duofin-gradient active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shadow-pink-500/25">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Lançar</span>
           </button>
@@ -92,19 +100,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
-        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-500"></select>
 
-        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500">
           <option value="couple">Casal</option>
           <option value="p1">Natália</option>
           <option value="p2">Karen</option>
         </select>
 
-        <button onclick="toggleDarkMode()" class="hidden sm:inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition" title="Alternar tema">
+        <button onclick="toggleDarkMode()" class="hidden sm:inline-flex p-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-pink-600 dark:text-pink-300 hover:bg-pink-100 transition" title="Alternar tema">
           <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="openTransactionModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+        <button onclick="openTransactionModal()" class="hidden sm:inline-flex items-center gap-1.5 duofin-gradient hover:opacity-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm shadow-pink-500/25 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Nova Transação</span>
         </button>
@@ -116,12 +124,12 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <main id="main-content" class="flex-1 overflow-y-auto overscroll-contain max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4"></main>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="shrink-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 px-1.5 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]" id="bottom-nav"></nav>
+  <nav class="shrink-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-pink-100 dark:border-slate-800 z-40 px-1.5 py-1.5 shadow-[0_-4px_16px_rgba(236,72,153,0.08)]" id="bottom-nav"></nav>
 
   <!-- OVERLAY DE SALVAMENTO -->
   <div id="saving-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
-      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+      <div class="w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
       <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">Salvando e atualizando...</span>
     </div>
   </div>
@@ -137,7 +145,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <form id="form-transaction" onsubmit="handleSaveTransaction(event)" class="p-5 space-y-3.5">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-          <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-sm font-semibold transition bg-rose-500 text-white shadow-sm">Despesa</button>
+          <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-sm font-semibold transition bg-gradient-to-r from-pink-600 to-orange-500 text-white shadow-sm">Despesa</button>
           <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300">Receita</button>
         </div>
         <input type="hidden" id="tx-type" value="expense" />
@@ -155,7 +163,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Descrição</label>
-          <input type="text" required id="tx-desc" placeholder="Ex: Supermercado, Aluguel, Salário..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
+          <input type="text" required id="tx-desc" placeholder="Ex: Supermercado, Pix jantar, Salário..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -164,7 +172,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="tx-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
           <div id="tx-source-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio / Pix</label>
             <select id="tx-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
         </div>
@@ -193,14 +201,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 cursor-pointer">
-          <input type="checkbox" id="tx-fixed" class="w-4 h-4 rounded text-indigo-600" />
-          <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Fixo mensal (projeta automaticamente todos os meses, ex: Salário, Aluguel)</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-900/40 cursor-pointer">
+            <input type="checkbox" id="tx-is-pix" class="w-4 h-4 rounded text-teal-600" />
+            <span class="text-xs font-semibold text-teal-900 dark:text-teal-200">Pagamento via Pix</span>
+          </label>
+
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/40 cursor-pointer">
+            <input type="checkbox" id="tx-paid" checked class="w-4 h-4 rounded text-emerald-600" />
+            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Pago no mês</span>
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 via-pink-50/80 to-orange-50/80 dark:from-purple-950/30 dark:via-pink-950/30 dark:to-orange-950/30 border border-pink-200/60 dark:border-pink-900/40 cursor-pointer">
+          <input type="checkbox" id="tx-fixed" class="w-4 h-4 rounded text-pink-600" />
+          <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Fixo mensal (projeta automaticamente todos os meses)</span>
         </label>
 
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
           <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Salvar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold duofin-gradient text-white shadow-sm">Salvar</button>
         </div>
       </form>
     </div>
@@ -239,7 +259,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="edit-tx-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
           </div>
           <div id="edit-tx-source-wrap">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio / Pix</label>
             <select id="edit-tx-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
           </div>
         </div>
@@ -273,15 +293,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </select>
         </div>
 
+        <div id="edit-tx-checks" class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 cursor-pointer">
+            <input type="checkbox" id="edit-tx-pix" class="w-4 h-4 rounded text-teal-600" />
+            <span class="text-xs font-semibold text-teal-900 dark:text-teal-200">É Pix</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 cursor-pointer">
+            <input type="checkbox" id="edit-tx-paid" class="w-4 h-4 rounded text-emerald-600" />
+            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Pago no mês</span>
+          </label>
+        </div>
+
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
           <button type="button" onclick="closeModal('modal-edit-tx')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Salvar Alteração</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold duofin-gradient text-white">Salvar Alteração</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: INCLUIR / EDITAR CARTÃO -->
+  <!-- MODAL: INCLUIR / EDITAR CARTÃO (COM LIMITE) -->
   <div id="modal-card" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[88vh] overflow-y-auto tab-fade">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
@@ -305,25 +336,29 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Dia de Fechamento</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Limite (R$)</label>
+            <input type="number" step="any" min="0" required id="card-limit" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Fechamento</label>
             <input type="number" min="1" max="31" step="1" required id="card-closing" value="20" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Dia de Vencimento</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vencimento</label>
             <input type="number" min="1" max="31" step="1" required id="card-due" value="28" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
           </div>
         </div>
 
         <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 cursor-pointer">
-          <input type="checkbox" id="card-next-month" class="w-4 h-4 rounded text-indigo-600" />
+          <input type="checkbox" id="card-next-month" class="w-4 h-4 rounded text-pink-600" />
           <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Fatura vence no mês seguinte ao fechamento</span>
         </label>
 
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
           <button type="button" onclick="closeModal('modal-card')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Salvar Cartão</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold duofin-gradient text-white">Salvar Cartão</button>
         </div>
       </form>
     </div>
@@ -353,7 +388,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-goal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Criar Meta</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold duofin-gradient text-white">Criar Meta</button>
         </div>
       </form>
     </div>
@@ -368,7 +403,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <form onsubmit="handleContributeGoal(event)" class="p-5 space-y-3.5">
         <input type="hidden" id="contrib-goal-idx" />
-        <p class="text-xs text-slate-600 dark:text-slate-300">Quanto aportar em <strong id="contrib-goal-name" class="text-indigo-600"></strong>?</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300">Quanto aportar em <strong id="contrib-goal-name" class="text-pink-600"></strong>?</p>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor (R$)</label>
           <input type="number" step="any" min="0.01" required id="contrib-amount" placeholder="500,00" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
@@ -403,6 +438,12 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     window.addEventListener('resize', syncIframeHeight);
 
     const BANK_LOGOS = {
+      pix: (size = 34) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" class="shrink-0">
+          <rect width="40" height="40" rx="10" fill="#E6FAF7"/>
+          <path d="M25.6 14.4L21.4 18.6C20.6 19.4 19.4 19.4 18.6 18.6L14.4 14.4M25.6 25.6L21.4 21.4C20.6 20.6 19.4 20.6 18.6 21.4L14.4 25.6" stroke="#32BCAD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="11.5" y="11.5" width="17" height="17" rx="4.5" transform="rotate(45 20 20)" stroke="#32BCAD" stroke-width="2"/>
+        </svg>`,
       nubank: (size = 34) => `
         <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" class="shrink-0">
           <rect width="40" height="40" rx="10" fill="#820AD1"/>
@@ -484,6 +525,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       viewFilter: 'couple',
       cardHolderFilter: 'Todos',
       incomePersonFilter: 'Todos',
+      onlyPixFilter: false,
       selectedCardId: INITIAL_DATA.cards[0]?.id || '',
       bankInvoiceReal: null,
       ...INITIAL_DATA
@@ -494,31 +536,44 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const formatBRL = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
 
+    function isPixTx(tx) {
+      if (tx.isPix) return true;
+      const combo = `${tx.source || ''} ${tx.desc || ''}`.toLowerCase();
+      return combo.includes('pix');
+    }
+
+    function isPaidTx(tx) {
+      return tx.isPaid !== false;
+    }
+
     function renderCoupleAvatar() {
       const slot = document.getElementById('couple-avatar-slot');
       if (!slot) return;
       if (appState.couplePhotoB64) {
         slot.innerHTML = `<img src="data:image/jpeg;base64,${appState.couplePhotoB64}" alt="Natália e Karen" class="w-full h-full object-cover object-top" />`;
       } else {
-        slot.className = "w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 via-pink-500 to-orange-400 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm";
+        slot.className = "w-9 h-9 rounded-full duofin-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm";
         slot.textContent = "N&K";
       }
     }
 
-    function detectBankIcon(label) {
+    function detectBankIcon(label, forcePix = false) {
       const s = (label || '').toLowerCase();
+      if (forcePix || s.trim() === 'pix') return BANK_LOGOS.pix;
       if (s.includes('nubank')) return BANK_LOGOS.nubank;
       if (s.includes('sicredi')) return BANK_LOGOS.sicredi;
       if (s.includes('mercado pago')) return BANK_LOGOS.mercadopago;
       if (s.includes('latam')) return BANK_LOGOS.latam;
       if (s.includes('pão') || s.includes('pao')) return BANK_LOGOS.paodeacucar;
       if (s.includes('carrefour')) return BANK_LOGOS.carrefour;
+      if (s.includes('pix')) return BANK_LOGOS.pix;
       return BANK_LOGOS.itau;
     }
 
     function getFilteredTransactions() {
       return appState.transactions.filter(tx => {
         if (appState.monthFilter !== 'all' && tx.month !== appState.monthFilter) return false;
+        if (appState.onlyPixFilter && !isPixTx(tx)) return false;
         if (appState.viewFilter === 'p1') return tx.parteNatalia > 0 || tx.quemRecebeu === 'Natália' || tx.quemRecebeu === 'Conjunto';
         if (appState.viewFilter === 'p2') return tx.parteKaren > 0 || tx.quemRecebeu === 'Karen' || tx.quemRecebeu === 'Conjunto';
         return true;
@@ -527,9 +582,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Início', icon: 'layout-dashboard', subtitle: 'Resumo financeiro — Natália & Karen' },
-      { id: 'cards', label: 'Cartões', icon: 'credit-card', subtitle: 'Gerencie cartões, fechamento, vencimento e faturas' },
-      { id: 'expenses', label: 'Extrato', icon: 'receipt', subtitle: 'Despesas, receitas e lançamentos do casal' },
-      { id: 'recurring', label: 'Fixos', icon: 'repeat', subtitle: 'Receitas e despesas fixas automáticas todos os meses' },
+      { id: 'cards', label: 'Cartões', icon: 'credit-card', subtitle: 'Limites, fechamento, vencimento e faturas' },
+      { id: 'expenses', label: 'Extrato', icon: 'receipt', subtitle: 'Despesas, Pix, check de pago e receitas' },
+      { id: 'recurring', label: 'Fixos', icon: 'repeat', subtitle: 'Receitas e despesas fixas mensais' },
       { id: 'goals', label: 'Metas', icon: 'target', subtitle: 'Reservas e objetivos compartilhados' }
     ];
 
@@ -540,7 +595,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         return `
           <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition ${
             active
-              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/50'
+              ? 'text-pink-600 dark:text-pink-400 bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 dark:from-purple-950/50 dark:to-orange-950/40'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }">
             <i data-lucide="${item.icon}" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
@@ -572,6 +627,11 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       renderAll();
     }
 
+    function toggleOnlyPixFilter() {
+      appState.onlyPixFilter = !appState.onlyPixFilter;
+      renderAll();
+    }
+
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
       ['theme-icon', 'theme-icon-mobile'].forEach(id => {
@@ -584,24 +644,28 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderTransactionRow(tx) {
       const isIncome = tx.type === 'income';
-      const iconFn = detectBankIcon(tx.source);
+      const pixFlag = isPixTx(tx);
+      const paidFlag = isPaidTx(tx);
+      const iconFn = detectBankIcon(tx.source, pixFlag && !isIncome);
+
       const badgeColor = isIncome
         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
         : tx.divisao && tx.divisao.includes('Karen')
-          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'
+          ? 'bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-400'
           : tx.divisao && tx.divisao.includes('Natália')
-            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-            : 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400';
+            ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400'
+            : 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400';
 
       return `
-        <div class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+        <div class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-pink-50/40 dark:hover:bg-slate-800/40 transition">
           <div class="flex items-center gap-3 min-w-0">
             ${iconFn(34)}
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${tx.desc}</p>
-                ${tx.isFixed ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-[10px] font-bold text-indigo-600 dark:text-indigo-300">Fixo</span>` : ''}
-                ${tx.parcela && tx.parcela !== '1/1' && tx.parcela !== 'Recorrente' ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">${tx.parcela}</span>` : ''}
+                ${pixFlag ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950 text-[10px] font-bold text-teal-700 dark:text-teal-300">Pix</span>` : ''}
+                ${tx.isFixed ? `<span class="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950 text-[10px] font-bold text-purple-600 dark:text-purple-300">Fixo</span>` : ''}
+                ${tx.parcela && tx.parcela !== '1/1' && tx.parcela !== 'Recorrente' ? `<span class="px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950 text-[10px] font-bold text-orange-600 dark:text-orange-300">${tx.parcela}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex-wrap">
                 <span class="font-medium text-slate-600 dark:text-slate-300">${tx.source}</span>
@@ -614,7 +678,17 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <div class="text-right mr-1">
+            ${!isIncome && tx.rowIndex !== undefined ? `
+              <button onclick="togglePaidRow(${tx.rowIndex}, ${!paidFlag})" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+                paidFlag
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+                  : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+              }" title="Marcar/desmarcar pago no mês">
+                ${paidFlag ? '✓ Pago' : 'Pendente'}
+              </button>
+            ` : ''}
+
+            <div class="text-right mx-1">
               <p class="font-display font-bold text-xs sm:text-sm ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
                 ${isIncome ? '+' : '-'} ${formatBRL(tx.amount)}
               </p>
@@ -622,8 +696,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                 ${isIncome ? (tx.quemRecebeu || 'Receita') : (tx.divisao || 'Casal')}
               </span>
             </div>
+
             ${tx.rowIndex !== undefined ? `
-              <button onclick="openEditTransactionModal('${tx.type}', ${tx.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Editar">
+              <button onclick="openEditTransactionModal('${tx.type}', ${tx.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-pink-600 hover:bg-pink-50 transition" title="Editar">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
               <button onclick="requestDeleteRow('${tx.type}', ${tx.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="Excluir">
@@ -643,6 +718,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
       const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
       const netBalance = totalIncome - totalExpense;
+      const paidExpense = expenses.filter(isPaidTx).reduce((s, t) => s + t.amount, 0);
+      const pendingExpense = totalExpense - paidExpense;
+      const pixTotal = expenses.filter(isPixTx).reduce((s, t) => s + t.amount, 0);
 
       const despNat = expenses.reduce((s, t) => s + (t.parteNatalia || 0), 0);
       const despKar = expenses.reduce((s, t) => s + (t.parteKaren || 0), 0);
@@ -661,57 +739,71 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const saldoKar = paidKar - despKar;
       let acertoHtml = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Tudo empatado (R$ 0,00) neste período!</span>`;
       if (saldoKar > 0.01) {
-        acertoHtml = `<strong>Natália</strong> deve <strong class="text-indigo-600 dark:text-indigo-400">${formatBRL(saldoKar)}</strong> para <strong>Karen</strong>`;
+        acertoHtml = `<strong>Natália</strong> deve <strong class="text-purple-600 dark:text-purple-400">${formatBRL(saldoKar)}</strong> para <strong>Karen</strong>`;
       } else if (saldoKar < -0.01) {
-        acertoHtml = `<strong>Karen</strong> deve <strong class="text-rose-600 dark:text-rose-400">${formatBRL(Math.abs(saldoKar))}</strong> para <strong>Natália</strong>`;
+        acertoHtml = `<strong>Karen</strong> deve <strong class="text-pink-600 dark:text-pink-400">${formatBRL(Math.abs(saldoKar))}</strong> para <strong>Natália</strong>`;
       }
 
       const recentTxs = [...txs].slice(-8).reverse();
 
       return `
         <div class="space-y-4 tab-fade">
+          <!-- FAIXA RESUMO DO MÊS: PAGO VS PENDENTE + PIX -->
+          <div class="duofin-soft-banner rounded-2xl p-3.5 border border-pink-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="font-bold text-emerald-700 dark:text-emerald-300">✓ Pago no mês: ${formatBRL(paidExpense)}</span>
+              <span class="font-bold text-orange-600 dark:text-orange-300">• Pendente: ${formatBRL(pendingExpense)}</span>
+              <span class="font-bold text-teal-700 dark:text-teal-300">• Pix: ${formatBRL(pixTotal)}</span>
+            </div>
+            <button onclick="toggleOnlyPixFilter()" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+              appState.onlyPixFilter ? 'bg-teal-600 text-white' : 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-200'
+            }">
+              ${appState.onlyPixFilter ? 'Filtro Pix: ATIVO' : 'Filtrar só Pix'}
+            </button>
+          </div>
+
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <span class="text-[11px] font-semibold text-slate-500 uppercase">Saldo</span>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-purple-100 dark:border-slate-800 shadow-sm">
+              <span class="text-[11px] font-semibold text-purple-600 uppercase">Saldo</span>
               <p class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatBRL(netBalance)}</p>
               <p class="text-[11px] text-slate-400 mt-0.5">Receitas − Despesas</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer" onclick="switchTab('expenses')">
-              <span class="text-[11px] font-semibold text-slate-500 uppercase">Receitas</span>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-100 dark:border-slate-800 shadow-sm cursor-pointer" onclick="switchTab('expenses')">
+              <span class="text-[11px] font-semibold text-emerald-600 uppercase">Receitas</span>
               <p class="font-display text-lg sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${formatBRL(totalIncome)}</p>
               <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">${incomes.length} entrada(s) &rarr;</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <span class="text-[11px] font-semibold text-slate-500 uppercase">Despesas</span>
-              <p class="font-display text-lg sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${formatBRL(totalExpense)}</p>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-pink-100 dark:border-slate-800 shadow-sm">
+              <span class="text-[11px] font-semibold text-pink-600 uppercase">Despesas</span>
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-pink-600 dark:text-pink-400 mt-1">${formatBRL(totalExpense)}</p>
               <p class="text-[11px] text-slate-400 mt-0.5">${expenses.length} lançamento(s)</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer" onclick="switchTab('goals')">
-              <span class="text-[11px] font-semibold text-slate-500 uppercase">Metas</span>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-orange-100 dark:border-slate-800 shadow-sm cursor-pointer" onclick="switchTab('goals')">
+              <span class="text-[11px] font-semibold text-orange-600 uppercase">Metas</span>
               <p class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatBRL(appState.totalSavedGoals)}</p>
-              <p class="text-[11px] text-indigo-600 font-semibold mt-0.5">Ver metas &rarr;</p>
+              <p class="text-[11px] text-orange-600 font-semibold mt-0.5">Ver metas &rarr;</p>
             </div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
-                <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">Balanço — Natália</span>
+              <div class="p-3.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40">
+                <span class="text-[11px] font-bold text-purple-700 dark:text-purple-300 uppercase">Balanço — Natália</span>
                 <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${formatBRL(balNat)}</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">Rec: ${formatBRL(recNat)} • Desp: ${formatBRL(despNat)}</p>
               </div>
 
-              <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
-                <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 uppercase">Balanço — Karen</span>
+              <div class="p-3.5 rounded-xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/40">
+                <span class="text-[11px] font-bold text-pink-700 dark:text-pink-300 uppercase">Balanço — Karen</span>
                 <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${formatBRL(balKar)}</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">Rec: ${formatBRL(recKar)} • Desp: ${formatBRL(despKar)}</p>
               </div>
 
-              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                <span class="text-[11px] font-bold text-slate-400 uppercase">Acerto do Período</span>
+              <div class="p-3.5 rounded-xl bg-orange-50/60 dark:bg-slate-800/70 border border-orange-100 dark:border-slate-700">
+                <span class="text-[11px] font-bold text-orange-600 dark:text-orange-300 uppercase">Acerto do Período</span>
                 <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-1.5">${acertoHtml}</p>
               </div>
             </div>
@@ -719,7 +811,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">Despesas por Cartão / Meio</h3>
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">Despesas por Cartão / Meio / Pix</h3>
               <div class="h-56 relative"><canvas id="chart-bar-sources"></canvas></div>
             </div>
 
@@ -732,7 +824,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Últimos Lançamentos</h3>
-              <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ver tudo &rarr;</button>
+              <button onclick="switchTab('expenses')" class="text-xs font-semibold text-pink-600 dark:text-pink-400 hover:underline">Ver tudo &rarr;</button>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
               ${recentTxs.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento encontrado.</p>` : recentTxs.map(renderTransactionRow).join('')}
@@ -762,7 +854,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             datasets: [{
               label: 'Total',
               data: entries.map(([, v]) => v),
-              backgroundColor: ['#820AD1', '#1F7A36', '#9E003F', '#0099B8', '#1E242B'],
+              backgroundColor: ['#7C3AED', '#EC4899', '#F97316', '#32BCAD', '#1F7A36'],
               borderRadius: 8
             }]
           },
@@ -791,7 +883,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             labels: entries.map(([k]) => k),
             datasets: [{
               data: entries.length ? entries.map(([, v]) => v) : [1],
-              backgroundColor: ['#4F46E5', '#EC4899', '#F97316', '#8B5CF6', '#10B981', '#0EA5E9', '#F43F5E'],
+              backgroundColor: ['#7C3AED', '#EC4899', '#F97316', '#A855F7', '#F43F5E', '#FB923C', '#32BCAD'],
               borderWidth: 0
             }]
           },
@@ -813,6 +905,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('card-edit-id').value = '';
       document.getElementById('card-name').value = '';
       document.getElementById('card-holder').value = 'Natália';
+      document.getElementById('card-limit').value = 0;
       document.getElementById('card-closing').value = 20;
       document.getElementById('card-due').value = 28;
       document.getElementById('card-next-month').checked = false;
@@ -826,6 +919,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('card-edit-id').value = c.id;
       document.getElementById('card-name').value = c.name;
       document.getElementById('card-holder').value = c.holder;
+      document.getElementById('card-limit').value = c.limit || 0;
       document.getElementById('card-closing').value = c.closingDay;
       document.getElementById('card-due').value = c.dueDay;
       document.getElementById('card-next-month').checked = Boolean(c.nextMonth);
@@ -840,6 +934,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         cardId: editId,
         name: document.getElementById('card-name').value.trim(),
         holder: document.getElementById('card-holder').value,
+        limit: parseFloat(document.getElementById('card-limit').value) || 0,
         closingDay: parseInt(document.getElementById('card-closing').value, 10) || 20,
         dueDay: parseInt(document.getElementById('card-due').value, 10) || 28,
         nextMonth: document.getElementById('card-next-month').checked
@@ -865,19 +960,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-4 tab-fade">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-pink-100 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold uppercase text-indigo-600 mr-1">Titular:</span>
+              <span class="text-xs font-bold uppercase text-pink-600 mr-1">Titular:</span>
               ${holders.map(h => `
                 <button onclick="setCardHolderFilter('${h}')" class="px-3 py-1 rounded-xl text-xs font-semibold transition ${
                   appState.cardHolderFilter === h
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'duofin-gradient text-white shadow-sm'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }">${h}</button>
               `).join('')}
             </div>
 
-            <button onclick="openNewCardModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Incluir Cartão</button>
+            <button onclick="openNewCardModal()" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Incluir Cartão</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
@@ -886,12 +981,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
               const sumCard = appState.transactions
                 .filter(t => t.type === 'expense' && t.source === card.label && (!monthFilter || t.month === monthFilter))
                 .reduce((s, t) => s + t.amount, 0);
+              const lim = parseFloat(card.limit || 0);
+              const pctLim = lim > 0 ? Math.min(100, Math.round((sumCard / lim) * 100)) : 0;
+              const dispLim = lim > 0 ? Math.max(0, lim - sumCard) : 0;
               const bLogo = detectBankIcon(card.name)(26);
               const nLogo = card.network === 'visa' ? NETWORK_LOGOS.visa(18) : NETWORK_LOGOS.mastercard(20);
 
               return `
                 <div class="rounded-2xl p-4 text-white card-sheen transition ${
-                  isSel ? 'ring-4 ring-indigo-500/60 shadow-xl' : 'opacity-95 shadow-md'
+                  isSel ? 'ring-4 ring-pink-500/60 shadow-xl' : 'opacity-95 shadow-md'
                 }" style="background: ${card.gradient};">
                   <div onclick="selectCard('${card.id}')" class="cursor-pointer">
                     <div class="flex items-center justify-between mb-3">
@@ -910,16 +1008,32 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                     </div>
                     <div class="flex items-end justify-between mt-2">
                       <div>
-                        <span class="block text-[10px] uppercase text-white/75">Total ${monthFilter || 'Geral'}</span>
+                        <span class="block text-[10px] uppercase text-white/75">Fatura ${monthFilter || 'Geral'}</span>
                         <span class="font-display font-extrabold text-base sm:text-lg">${formatBRL(sumCard)}</span>
                       </div>
                       <span class="text-xs font-semibold underline">${isSel ? 'Selecionado' : 'Conferir'}</span>
                     </div>
+
+                    ${lim > 0 ? `
+                      <div class="mt-3 pt-2.5 border-t border-white/15">
+                        <div class="flex justify-between text-[11px] font-semibold mb-1">
+                          <span>Disp: ${formatBRL(dispLim)}</span>
+                          <span>Limite: ${formatBRL(lim)} (${pctLim}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-black/25 rounded-full overflow-hidden">
+                          <div class="h-full ${pctLim >= 90 ? 'bg-amber-300' : 'bg-white'} rounded-full" style="width:${pctLim}%"></div>
+                        </div>
+                      </div>
+                    ` : `
+                      <div class="mt-3 pt-2 border-t border-white/15 text-[11px] text-white/75">
+                        Limite não configurado (clique em Editar)
+                      </div>
+                    `}
                   </div>
 
-                  <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-end gap-2">
+                  <div class="mt-3 pt-2 border-t border-white/15 flex items-center justify-end gap-2">
                     <button onclick="openEditCardModal('${card.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">Editar</button>
-                    <button onclick="deleteCard('${card.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-[11px] font-bold">Excluir</button>
+                    <button onclick="deleteCard('${card.id}')" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 text-[11px] font-bold">Excluir</button>
                   </div>
                 </div>
               `;
@@ -946,11 +1060,11 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </div>
                 <div>
                   <span class="text-[10px] font-semibold text-slate-500 uppercase">Informado</span>
-                  <p class="font-display font-extrabold text-sm sm:text-lg text-indigo-600">${formatBRL(realVal)}</p>
+                  <p class="font-display font-extrabold text-sm sm:text-lg text-pink-600">${formatBRL(realVal)}</p>
                 </div>
                 <div>
                   <span class="text-[10px] font-semibold text-slate-500 uppercase">Diferença</span>
-                  <p class="font-display font-extrabold text-sm sm:text-lg ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(diff)}</p>
+                  <p class="font-display font-extrabold text-sm sm:text-lg ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-orange-600'}">${formatBRL(diff)}</p>
                 </div>
               </div>
 
@@ -996,6 +1110,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-5 tab-fade">
+          <!-- CAMPO DEDICADO: VERIFICAR TODAS AS RECEITAS -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/40 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1018,13 +1133,21 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
           </div>
 
+          <!-- EXTRATO GERAL -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Extrato Completo</h3>
-                <p class="text-xs text-slate-500">${allTxs.length} registro(s)</p>
+                <p class="text-xs text-slate-500">${allTxs.length} registro(s) • Clique em ✓ Pago / Pendente para marcar</p>
               </div>
-              <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Lançar</button>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleOnlyPixFilter()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                  appState.onlyPixFilter ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-700 border border-teal-200'
+                }">
+                  ${appState.onlyPixFilter ? 'Pix: ATIVO' : 'Só Pix'}
+                </button>
+                <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Lançar</button>
+              </div>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
               ${allTxs.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento encontrado.</p>` : allTxs.map(renderTransactionRow).join('')}
@@ -1035,6 +1158,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderRecurring() {
+      const mesRef = appState.monthFilter !== 'all' ? appState.monthFilter : (appState.months[0] || '');
+      const paidMap = (appState.paidFixedByMonth && appState.paidFixedByMonth[mesRef]) || {};
+
       return `
         <div class="space-y-4 tab-fade">
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -1064,24 +1190,41 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais</h3>
-                <p class="text-[11px] text-slate-500">Projetadas automaticamente em todos os meses</p>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais (${mesRef || 'Mês'})</h3>
+                <p class="text-[11px] text-slate-500">Marque o check de pago no mês para acompanhar o que já saiu</p>
               </div>
-              <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Despesa Fixa</button>
+              <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Despesa Fixa</button>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-              ${appState.recurring.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhuma despesa fixa cadastrada.</p>` : appState.recurring.map((r, idx) => `
-                <div class="flex items-center justify-between px-4 py-3">
-                  <div>
-                    <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
-                    <p class="text-[11px] text-slate-500">${r.categoria} • ${r.divisao} • ${r.meio}</p>
+              ${appState.recurring.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhuma despesa fixa cadastrada.</p>` : appState.recurring.map((r, idx) => {
+                const chaveFix = `${r.descricao}|${r.meio}`;
+                const estaPago = Boolean(paidMap[chaveFix]);
+                const ehPix = Boolean(r.is_pix) || `${r.meio} ${r.descricao}`.toLowerCase().includes('pix');
+                return `
+                  <div class="flex items-center justify-between gap-2 px-4 py-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <button onclick="toggleFixedPaid('${mesRef}', '${encodeURIComponent(chaveFix)}', ${!estaPago})" class="px-2 py-1 rounded-lg text-[10px] font-bold border shrink-0 ${
+                        estaPago
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-orange-50 text-orange-700 border-orange-200'
+                      }">
+                        ${estaPago ? '✓ Pago' : 'Pendente'}
+                      </button>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
+                          ${ehPix ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-[10px] font-bold text-teal-700">Pix</span>` : ''}
+                        </div>
+                        <p class="text-[11px] text-slate-500">${r.categoria} • ${r.divisao} • ${r.meio}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white">- ${formatBRL(r.valor)}</span>
+                      <button onclick="deleteFixedExpense(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white">- ${formatBRL(r.valor)}</span>
-                    <button onclick="deleteFixedExpense(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                  </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
@@ -1096,7 +1239,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
               <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Reservas & Metas do Casal</h3>
               <p class="text-xs text-slate-500">Objetivos compartilhados</p>
             </div>
-            <button onclick="openModal('modal-goal')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Nova Meta</button>
+            <button onclick="openModal('modal-goal')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Nova Meta</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${appState.goals.length === 0 ? `<p class="text-xs text-slate-400">Nenhuma meta cadastrada ainda.</p>` : appState.goals.map((g, idx) => {
@@ -1114,7 +1257,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                     <span class="text-slate-400">Alvo: ${formatBRL(alvo)} (${pct}%)</span>
                   </div>
                   <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
+                    <div class="h-full duofin-gradient rounded-full" style="width:${pct}%"></div>
                   </div>
                 </div>
               `;
@@ -1141,7 +1284,14 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('form-transaction').reset();
       setTxType(defaultType);
       document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('tx-source').innerHTML = appState.cards.map(c => `<option value="${c.label}">${c.label}</option>`).join('');
+      const srcSel = document.getElementById('tx-source');
+      const opts = appState.cards.map(c => `<option value="${c.label}">${c.label}</option>`);
+      if (!opts.some(o => o.toLowerCase().includes('pix'))) {
+        opts.unshift(`<option value="Pix">Pix</option>`);
+      }
+      srcSel.innerHTML = opts.join('');
+      document.getElementById('tx-paid').checked = true;
+      document.getElementById('tx-is-pix').checked = false;
       if (appState.activeTab === 'recurring') {
         document.getElementById('tx-fixed').checked = true;
       }
@@ -1158,7 +1308,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const instWrap = document.getElementById('tx-installments-wrapper');
 
       if (type === 'expense') {
-        bExp.className = 'py-2 rounded-lg text-sm font-semibold transition bg-rose-500 text-white shadow-sm';
+        bExp.className = 'py-2 rounded-lg text-sm font-semibold transition bg-gradient-to-r from-pink-600 to-orange-500 text-white shadow-sm';
         bInc.className = 'py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300';
         catSel.innerHTML = appState.categories.map(c => `<option value="${c}">${c}</option>`).join('');
         divWrap.classList.remove('hidden');
@@ -1183,6 +1333,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('edit-tx-amount').value = tx.amount;
       document.getElementById('edit-tx-date').value = tx.date;
       document.getElementById('edit-tx-desc').value = tx.desc;
+      document.getElementById('edit-tx-pix').checked = isPixTx(tx);
+      document.getElementById('edit-tx-paid').checked = isPaidTx(tx);
 
       const catSel = document.getElementById('edit-tx-category');
       const srcSel = document.getElementById('edit-tx-source');
@@ -1192,7 +1344,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       if (txType === 'expense') {
         catSel.innerHTML = appState.categories.map(c => `<option value="${c}" ${c === tx.category ? 'selected' : ''}>${c}</option>`).join('');
-        srcSel.innerHTML = appState.cards.map(c => `<option value="${c.label}" ${c.label === tx.source ? 'selected' : ''}>${c.label}</option>`).join('');
+        const srcList = [...new Set([...appState.cards.map(c => c.label), 'Pix', tx.source].filter(Boolean))];
+        srcSel.innerHTML = srcList.map(s => `<option value="${s}" ${s === tx.source ? 'selected' : ''}>${s}</option>`).join('');
         document.getElementById('edit-tx-division').value = tx.divisao || 'Proporcional (60/40)';
         document.getElementById('edit-tx-paidby').value = tx.pagador || 'Natália';
         expFields.classList.remove('hidden');
@@ -1236,6 +1389,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         division: document.getElementById('tx-division').value,
         paidBy: document.getElementById('tx-paidby').value,
         installments: parseInt(document.getElementById('tx-installments').value, 10) || 1,
+        isPix: document.getElementById('tx-is-pix').checked,
+        isPaid: document.getElementById('tx-paid').checked,
         isFixed: document.getElementById('tx-fixed').checked
       });
     }
@@ -1253,7 +1408,22 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         source: document.getElementById('edit-tx-source').value,
         division: document.getElementById('edit-tx-division').value,
         paidBy: document.getElementById('edit-tx-paidby').value,
-        quemRecebeu: document.getElementById('edit-tx-quem').value
+        quemRecebeu: document.getElementById('edit-tx-quem').value,
+        isPix: document.getElementById('edit-tx-pix').checked,
+        isPaid: document.getElementById('edit-tx-paid').checked
+      });
+    }
+
+    function togglePaidRow(rowIndex, paidVal) {
+      sendActionToStreamlit({ action: 'toggle_paid_row', rowIndex, isPaid: paidVal });
+    }
+
+    function toggleFixedPaid(monthRef, encodedKey, paidVal) {
+      sendActionToStreamlit({
+        action: 'toggle_fixed_paid',
+        month: monthRef || (appState.months[0] || ''),
+        fixedKey: decodeURIComponent(encodedKey),
+        isPaid: paidVal
       });
     }
 

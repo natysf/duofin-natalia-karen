@@ -23,6 +23,7 @@ ARQUIVO_CARTOES = "cartoes.json"
 ARQUIVO_METAS = "metas.json"
 ARQUIVO_RECORRENTES = "recorrentes.json"
 ARQUIVO_RECEITAS_FIXAS = "receitas_fixas.json"
+ARQUIVO_PAGOS_MES = "pagos_mes.json"
 FOTOS_CASAL = ["foto_casal.jpg", "foto_casal.jpeg", "foto_casal.png"]
 
 CATEGORIAS_PADRAO = [
@@ -37,20 +38,20 @@ ENTRADAS_PADRAO = [
 ]
 
 CARTOES_INICIAIS = {
-    "nubank_natalia": {"nome": "Nubank", "titular": "Natália", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "latam_natalia": {"nome": "Latam", "titular": "Natália", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "mercado_pago_natalia": {"nome": "Mercado Pago", "titular": "Natália", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "debito_pix_natalia": {"nome": "Débito| Pix", "titular": "Natália", "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
-    "pao_de_acucar_karen": {"nome": "Pão de Açucar", "titular": "Karen", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "carrefour_karen": {"nome": "Carrefour", "titular": "Karen", "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "debito_pix_karen": {"nome": "Débito| Pix", "titular": "Karen", "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
+    "nubank_natalia": {"nome": "Nubank", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "latam_natalia": {"nome": "Latam", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "mercado_pago_natalia": {"nome": "Mercado Pago", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "debito_pix_natalia": {"nome": "Débito| Pix", "titular": "Natália", "limite": 0.0, "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
+    "pao_de_acucar_karen": {"nome": "Pão de Açucar", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "carrefour_karen": {"nome": "Carrefour", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "debito_pix_karen": {"nome": "Débito| Pix", "titular": "Karen", "limite": 0.0, "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
 }
 
 COLUNAS_DESPESAS = [
     "Data Compra", "Data Referência", "Mês Referência", "Pagador", "Divisão",
     "Parte Natália", "Parte Karen", "Meio Pagamento", "Parcela", "Descrição",
-    "Categoria", "Valor",
+    "Categoria", "Valor", "Pix", "Pago no Mês",
 ]
 
 COLUNAS_RECEITAS = [
@@ -58,14 +59,14 @@ COLUNAS_RECEITAS = [
 ]
 
 GRADIENTES_CARTAO = {
-    "nubank": "linear-gradient(135deg, #9D34DA 0%, #820AD1 50%, #58068F 100%)",
+    "nubank": "linear-gradient(135deg, #9333EA 0%, #7E22CE 55%, #581C87 100%)",
     "sicredi": "linear-gradient(135deg, #2E8B46 0%, #1F7A36 52%, #135224 100%)",
     "mercado pago": "linear-gradient(135deg, #272E36 0%, #1E242B 55%, #12161B 100%)",
-    "latam": "linear-gradient(135deg, #B50049 0%, #630026 52%, #12040A 100%)",
+    "latam": "linear-gradient(135deg, #DB2777 0%, #9E003F 55%, #4C0519 100%)",
     "pao de acucar": "linear-gradient(135deg, #133617 0%, #0B240E 55%, #041005 100%)",
     "pão de açucar": "linear-gradient(135deg, #133617 0%, #0B240E 55%, #041005 100%)",
-    "carrefour": "linear-gradient(135deg, #12B2D1 0%, #0099B8 52%, #006E85 100%)",
-    "itau": "linear-gradient(135deg, #EC7000 0%, #003399 100%)",
+    "carrefour": "linear-gradient(135deg, #F97316 0%, #EA580C 55%, #9A3412 100%)",
+    "itau": "linear-gradient(135deg, #F97316 0%, #EC4899 55%, #7C3AED 100%)",
 }
 
 st.set_page_config(page_title="DuoFin — Natália & Karen", page_icon="💠", layout="wide")
@@ -142,10 +143,23 @@ def calcular_partes(valor: float, divisao: str):
     return 0.0, round(valor, 2)
 
 
-def gerar_parcelas_despesa(dt_compra: datetime, desc: str, cat: str, pagador: str, divisao: str, meio: str, valor_total: float, parcelas: int, cartoes_dict: dict):
+def gerar_parcelas_despesa(
+    dt_compra: datetime,
+    desc: str,
+    cat: str,
+    pagador: str,
+    divisao: str,
+    meio: str,
+    valor_total: float,
+    parcelas: int,
+    cartoes_dict: dict,
+    is_pix: bool = False,
+    is_paid: bool = True,
+):
     valor_parcela = round(valor_total / parcelas, 2)
     diff_centavos = round(valor_total - (valor_parcela * parcelas), 2)
     meio_limpo = normalizar_meio(meio)
+    eh_pix_final = bool(is_pix) or ("pix" in meio_limpo.lower()) or ("pix" in desc.lower())
 
     cartao_obj = None
     for c in cartoes_dict.values():
@@ -184,6 +198,8 @@ def gerar_parcelas_despesa(dt_compra: datetime, desc: str, cat: str, pagador: st
             "Descrição": desc,
             "Categoria": cat,
             "Valor": val_atual,
+            "Pix": "Sim" if eh_pix_final else "Não",
+            "Pago no Mês": "Sim" if (bool(is_paid) and i == 0) else "Não",
         })
     return linhas
 
@@ -216,7 +232,15 @@ def carregar_dados():
 
     for col in COLUNAS_DESPESAS:
         if col not in df_d.columns:
-            df_d[col] = 0.0 if col in ("Parte Natália", "Parte Karen", "Valor") else ""
+            if col in ("Parte Natália", "Parte Karen", "Valor"):
+                df_d[col] = 0.0
+            elif col == "Pago no Mês":
+                df_d[col] = "Sim"
+            elif col == "Pix":
+                df_d[col] = "Não"
+            else:
+                df_d[col] = ""
+
     for col in COLUNAS_RECEITAS:
         if col not in df_r.columns:
             df_r[col] = 0.0 if col == "Valor" else ""
@@ -247,6 +271,7 @@ cartoes = carregar_json(ARQUIVO_CARTOES, CARTOES_INICIAIS)
 metas = carregar_json(ARQUIVO_METAS, [])
 recorrentes = carregar_json(ARQUIVO_RECORRENTES, [])
 receitas_fixas = carregar_json(ARQUIVO_RECEITAS_FIXAS, [])
+pagos_mes = carregar_json(ARQUIVO_PAGOS_MES, {})
 df_despesas, df_receitas = carregar_dados()
 
 aba_inicial = "dashboard"
@@ -264,8 +289,11 @@ if cmd_raw:
             parcelas = max(1, int(evento.get("installments", 1)))
             dt = datetime.strptime(evento["date"], "%Y-%m-%d")
             is_fixed = bool(evento.get("isFixed", False))
+            is_pix = bool(evento.get("isPix", False))
+            is_paid = bool(evento.get("isPaid", True))
 
             if evento["tx_type"] == "expense":
+                meio_n = normalizar_meio(evento["source"])
                 if is_fixed:
                     recorrentes.append({
                         "descricao": evento["desc"],
@@ -273,11 +301,16 @@ if cmd_raw:
                         "valor": valor_total,
                         "pagador": evento["paidBy"],
                         "divisao": evento["division"],
-                        "meio": normalizar_meio(evento["source"]),
+                        "meio": meio_n,
                         "dia_mes": int(dt.day),
+                        "is_pix": is_pix or ("pix" in meio_n.lower()) or ("pix" in evento["desc"].lower()),
                         "ativo": True,
                     })
                     salvar_json(ARQUIVO_RECORRENTES, recorrentes)
+                    if is_paid:
+                        mes_k = dt.strftime("%Y-%m")
+                        pagos_mes.setdefault(mes_k, {})[f"{evento['desc']}|{meio_n}"] = True
+                        salvar_json(ARQUIVO_PAGOS_MES, pagos_mes)
                 else:
                     novas_linhas = gerar_parcelas_despesa(
                         dt_compra=dt,
@@ -285,10 +318,12 @@ if cmd_raw:
                         cat=evento["category"],
                         pagador=evento["paidBy"],
                         divisao=evento["division"],
-                        meio=evento["source"],
+                        meio=meio_n,
                         valor_total=valor_total,
                         parcelas=parcelas,
                         cartoes_dict=cartoes,
+                        is_pix=is_pix,
+                        is_paid=is_paid,
                     )
                     df_despesas = pd.concat([df_despesas, pd.DataFrame(novas_linhas)], ignore_index=True)
                     salvar_dados(df_despesas, df_receitas)
@@ -323,6 +358,8 @@ if cmd_raw:
             novo_val = round(float(evento.get("amount", 0) or 0), 2)
             nova_desc = str(evento.get("desc", "")).strip()
             nova_data_str = str(evento.get("date", "")).strip()
+            eh_pix_ed = bool(evento.get("isPix", False))
+            pago_ed = bool(evento.get("isPaid", True))
 
             try:
                 dt_ed = datetime.strptime(nova_data_str, "%d/%m/%Y")
@@ -345,6 +382,7 @@ if cmd_raw:
             else:
                 if 0 <= idx_ed < len(df_despesas):
                     div_ed = evento.get("division", "Proporcional (60/40)")
+                    meio_ed = normalizar_meio(evento.get("source", ""))
                     p_nat, p_kar = calcular_partes(novo_val, div_ed)
                     df_despesas.loc[idx_ed, "Data Referência"] = data_fmt
                     df_despesas.loc[idx_ed, "Mês Referência"] = mes_fmt
@@ -352,12 +390,27 @@ if cmd_raw:
                     df_despesas.loc[idx_ed, "Divisão"] = div_ed
                     df_despesas.loc[idx_ed, "Parte Natália"] = p_nat
                     df_despesas.loc[idx_ed, "Parte Karen"] = p_kar
-                    df_despesas.loc[idx_ed, "Meio Pagamento"] = normalizar_meio(evento.get("source", ""))
+                    df_despesas.loc[idx_ed, "Meio Pagamento"] = meio_ed
                     df_despesas.loc[idx_ed, "Descrição"] = nova_desc
                     df_despesas.loc[idx_ed, "Categoria"] = evento.get("category", "Outros")
                     df_despesas.loc[idx_ed, "Valor"] = novo_val
+                    df_despesas.loc[idx_ed, "Pix"] = "Sim" if (eh_pix_ed or "pix" in meio_ed.lower()) else "Não"
+                    df_despesas.loc[idx_ed, "Pago no Mês"] = "Sim" if pago_ed else "Não"
                     salvar_dados(df_despesas, df_receitas)
                     mes_inicial = mes_fmt
+
+        elif acao == "toggle_paid_row":
+            idx_p = int(evento["rowIndex"])
+            if 0 <= idx_p < len(df_despesas):
+                df_despesas.loc[idx_p, "Pago no Mês"] = "Sim" if bool(evento.get("isPaid", True)) else "Não"
+                salvar_dados(df_despesas, df_receitas)
+
+        elif acao == "toggle_fixed_paid":
+            m_ref = str(evento.get("month", "")).strip()
+            f_key = str(evento.get("fixedKey", "")).strip()
+            if m_ref and f_key:
+                pagos_mes.setdefault(m_ref, {})[f_key] = bool(evento.get("isPaid", False))
+                salvar_json(ARQUIVO_PAGOS_MES, pagos_mes)
 
         elif acao == "delete_row":
             idx_del = int(evento["rowIndex"])
@@ -373,6 +426,7 @@ if cmd_raw:
         elif acao in ("add_card", "update_card"):
             nome_c = str(evento.get("name", "")).strip()
             tit_c = str(evento.get("holder", "Natália")).strip()
+            lim_c = max(0.0, float(evento.get("limit", 0) or 0))
             fech_c = max(1, min(31, int(evento.get("closingDay", 20))))
             venc_c = max(1, min(31, int(evento.get("dueDay", 28))))
             prox_c = bool(evento.get("nextMonth", False))
@@ -392,6 +446,7 @@ if cmd_raw:
                 novo_dict = {
                     "nome": nome_c,
                     "titular": tit_c,
+                    "limite": lim_c,
                     "fechamento": fech_c,
                     "vencimento": venc_c,
                     "vence_mes_seguinte": prox_c,
@@ -457,29 +512,37 @@ meses_ordenados = sorted([m for m in meses_set if re.match(r"^\d{4}-\d{2}$", m)]
 
 tx_payload = []
 for idx_row, row in df_despesas.iterrows():
+    meio_v = str(row["Meio Pagamento"])
+    desc_v = str(row["Descrição"])
+    pix_v = str(row.get("Pix", "Não")).strip().lower() in ("sim", "true", "1") or ("pix" in f"{meio_v} {desc_v}".lower())
+    paid_v = str(row.get("Pago no Mês", "Sim")).strip().lower() not in ("não", "nao", "false", "0")
     tx_payload.append({
         "rowIndex": int(idx_row),
         "type": "expense",
         "amount": float(row["Valor"]),
-        "desc": str(row["Descrição"]),
+        "desc": desc_v,
         "date": str(row["Data Referência"]),
         "month": str(row["Mês Referência"]),
         "category": str(row["Categoria"]),
-        "source": str(row["Meio Pagamento"]),
+        "source": meio_v,
         "divisao": str(row["Divisão"]),
         "pagador": str(row["Pagador"]),
         "parteNatalia": float(row["Parte Natália"]),
         "parteKaren": float(row["Parte Karen"]),
         "parcela": str(row["Parcela"]),
+        "isPix": pix_v,
+        "isPaid": paid_v,
         "isFixed": False,
     })
 
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
+    paid_m_dict = pagos_mes.get(mes_ref, {})
     for rec in recorrentes:
         if not rec.get("ativo", True):
             continue
         meio_r = normalizar_meio(rec["meio"])
+        chave_r = f"{rec['descricao']}|{meio_r}"
         ja_tem = (
             not df_despesas.empty
             and (
@@ -490,6 +553,8 @@ for mes_ref in meses_ordenados:
         )
         if not ja_tem:
             p_nat, p_kar = calcular_partes(float(rec["valor"]), rec["divisao"])
+            pix_r = bool(rec.get("is_pix", False)) or ("pix" in f"{meio_r} {rec['descricao']}".lower())
+            paid_r = bool(paid_m_dict.get(chave_r, False))
             tx_payload.append({
                 "type": "expense",
                 "amount": float(rec["valor"]),
@@ -503,6 +568,8 @@ for mes_ref in meses_ordenados:
                 "parteNatalia": p_nat,
                 "parteKaren": p_kar,
                 "parcela": "Recorrente",
+                "isPix": pix_r,
+                "isPaid": paid_r,
                 "isFixed": True,
             })
 
@@ -517,6 +584,8 @@ for idx_r_row, r_row in df_receitas.iterrows():
         "category": str(r_row["Origem"]),
         "source": "Receita",
         "quemRecebeu": str(r_row["Quem Recebeu"]),
+        "isPix": False,
+        "isPaid": True,
         "isFixed": False,
     })
 
@@ -543,19 +612,22 @@ for mes_ref in meses_ordenados:
                 "category": str(rf.get("origem", "Salário")),
                 "source": "Receita Fixa",
                 "quemRecebeu": str(rf["quem_recebeu"]),
+                "isPix": False,
+                "isPaid": True,
                 "isFixed": True,
             })
 
 cards_payload = []
 for chave_c, c_dados in cartoes.items():
     nome_low = str(c_dados.get("nome", "")).lower()
-    grad = next((g for k, g in GRADIENTES_CARTAO.items() if k in nome_low), GRADIENTES_CARTAO["nubank"])
+    grad = next((g for k, g in GRADIENTES_CARTAO.items() if k in nome_low), GRADIENTES_CARTAO["itau"])
     net = "visa" if ("sicredi" in nome_low or "mercado pago" in nome_low or "visa" in nome_low) else "mastercard"
     cards_payload.append({
         "id": chave_c,
         "name": c_dados.get("nome", "Cartão"),
         "holder": c_dados.get("titular", "Natália"),
         "label": rotulo_cartao(c_dados),
+        "limit": float(c_dados.get("limite", 0.0) or 0.0),
         "closingDay": c_dados.get("fechamento", 20),
         "dueDay": c_dados.get("vencimento", 28),
         "nextMonth": bool(c_dados.get("vence_mes_seguinte", False)),
@@ -574,6 +646,7 @@ payload = {
     "transactions": tx_payload,
     "recurring": recorrentes,
     "fixedIncomes": receitas_fixas,
+    "paidFixedByMonth": pagos_mes,
     "goals": metas,
     "totalSavedGoals": sum(float(m.get("guardado", 0.0)) for m in metas),
 }
