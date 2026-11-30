@@ -1,0 +1,65 @@
+{
+    "nubank_natalia": {
+        "nome": "Nubank",
+        "titular": "Natália",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "latam_natalia": {
+        "nome": "Latam",
+        "titular": "Natália",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "mercado_pago_natalia": {
+        "nome": "Mercado Pago",
+        "titular": "Natália",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "debito_pix_natalia": {
+        "nome": "Débito| Pix (Natália)",
+        "titular": "Natália",
+        "fechamento": 31,
+        "vencimento": 1,
+        "vence_mes_seguinte": false
+    },
+    "pao_de_acucar_karen": {
+        "nome": "Pão de Açucar",
+        "titular": "Karen",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "carrefour_karen": {
+        "nome": "Carrefour",
+        "titular": "Karen",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "debito_pix_karen": {
+        "nome": "Débito| Pix (Karen)",
+        "titular": "Karen",
+        "fechamento": 31,
+        "vencimento": 1,
+        "vence_mes_seguinte": false
+    },
+    "mercado_pago_sheila": {
+        "nome": "Mercado Pago Sheila",
+        "titular": "Sheila",
+        "fechamento": 20,
+        "vencimento": 28,
+        "vence_mes_seguinte": false
+    },
+    "sicredi_natália": {
+        "nome": "Sicredi",
+        "titular": "Natália",
+        "fechamento": 19,
+        "vencimento": 3,
+        "vence_mes_seguinte": true
+    }
+}

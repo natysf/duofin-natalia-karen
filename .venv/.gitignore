@@ -1,0 +1,7 @@
+# created by virtualenv automatically
+.streamlit/secrets.toml
+*.json
+*.xlsx
+.venv/
+__pycache__/
+

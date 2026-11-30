@@ -1,0 +1,22 @@
+[
+    {
+        "descricao": "Internet OI",
+        "categoria": "Moradia/Contas",
+        "valor": 90.0,
+        "pagador": "Natália",
+        "divisao": "Individual - Natália",
+        "meio": "Débito| Pix (Natália) (Natália)",
+        "dia_mes": 20,
+        "ativo": true
+    },
+    {
+        "descricao": "Gympass",
+        "categoria": "Saúde",
+        "valor": 20.0,
+        "pagador": "Natália",
+        "divisao": "Individual - Natália",
+        "meio": "Sicredi (Natália)",
+        "dia_mes": 13,
+        "ativo": true
+    }
+]
