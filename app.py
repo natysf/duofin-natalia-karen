@@ -1,3 +1,4 @@
+import base64
 from datetime import datetime
 import json
 import os
@@ -22,6 +23,7 @@ ARQUIVO_CARTOES = "cartoes.json"
 ARQUIVO_METAS = "metas.json"
 ARQUIVO_RECORRENTES = "recorrentes.json"
 ARQUIVO_RECEITAS_FIXAS = "receitas_fixas.json"
+FOTOS_CASAL = ["foto_casal.jpg", "foto_casal.jpeg", "foto_casal.png"]
 
 CATEGORIAS_PADRAO = [
     "Apartamento", "Moradia/Contas", "Mercado", "Transporte", "Saúde",
@@ -55,7 +57,6 @@ COLUNAS_RECEITAS = [
     "Data", "Mês Referência", "Quem Recebeu", "Origem", "Descrição", "Valor",
 ]
 
-# Cores exatas baseadas nos seus cartões reais
 GRADIENTES_CARTAO = {
     "nubank": "linear-gradient(135deg, #9D34DA 0%, #820AD1 50%, #58068F 100%)",
     "sicredi": "linear-gradient(135deg, #2E8B46 0%, #1F7A36 52%, #135224 100%)",
@@ -68,6 +69,33 @@ GRADIENTES_CARTAO = {
 }
 
 st.set_page_config(page_title="DuoFin — Natália & Karen", page_icon="💠", layout="wide")
+
+st.markdown(
+    """
+    <style>
+        .block-container {
+            padding-top: 0.4rem !important;
+            padding-bottom: 0.4rem !important;
+            padding-left: 0.4rem !important;
+            padding-right: 0.4rem !important;
+            max-width: 100% !important;
+        }
+        header[data-testid="stHeader"] {
+            height: 2.2rem !important;
+            min-height: 2.2rem !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def carregar_foto_casal_b64():
+    for nome_arq in FOTOS_CASAL:
+        if os.path.exists(nome_arq):
+            with open(nome_arq, "rb") as f:
+                return base64.b64encode(f.read()).decode("utf-8")
+    return None
 
 
 def normalizar_meio(meio: str) -> str:
@@ -176,7 +204,6 @@ for idx_row, row in df_despesas.iterrows():
         "isFixed": False,
     })
 
-# Injeta automaticamente as despesas fixas em todos os meses exibidos (sem duplicar se já lançadas)
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
     for rec in recorrentes:
@@ -222,7 +249,6 @@ for _, r_row in df_receitas.iterrows():
         "isFixed": False,
     })
 
-# Injeta automaticamente as receitas fixas (salários) em todos os meses exibidos
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
     for rf in receitas_fixas:
@@ -266,6 +292,7 @@ for chave_c, c_dados in cartoes.items():
     })
 
 payload = {
+    "couplePhotoB64": carregar_foto_casal_b64(),
     "months": meses_ordenados,
     "categories": CATEGORIAS_PADRAO,
     "incomeTypes": ENTRADAS_PADRAO,
@@ -278,7 +305,7 @@ payload = {
 }
 
 html_renderizado = DUOFIN_HTML_TEMPLATE.replace("__INITIAL_DATA_JSON__", json.dumps(payload, ensure_ascii=False))
-evento = components.html(html_renderizado, height=1380, scrolling=True)
+evento = components.html(html_renderizado, height=840, scrolling=False)
 
 if isinstance(evento, dict):
     acao = evento.get("action")

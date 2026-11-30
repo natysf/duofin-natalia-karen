@@ -54,38 +54,36 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   </style>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24">
+<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased h-screen overflow-hidden flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="12" r="5"></circle>
-            <circle cx="15" cy="12" r="5"></circle>
-          </svg>
-        </div>
-        <div>
-          <h1 id="header-page-title" class="font-display font-bold text-base sm:text-xl text-slate-900 dark:text-white leading-tight">Visão Geral</h1>
-          <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400" id="header-subtitle">DuoFin • Natália & Karen</p>
+  <!-- TOP HEADER COM FOTO DO CASAL -->
+  <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 lg:px-8 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="couple-avatar-slot" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-indigo-500/40 shrink-0 shadow-sm"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="header-page-title" class="font-display font-bold text-base sm:text-xl text-slate-900 dark:text-white leading-tight truncate">Início</h1>
+            <span class="hidden md:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">Natália & Karen</span>
+          </div>
+          <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">DuoFin • Natália & Karen</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"></select>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"></select>
 
-        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
-          <option value="couple">Casal (Conjunto)</option>
-          <option value="p1">Somente Natália</option>
-          <option value="p2">Somente Karen</option>
+        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+          <option value="couple">Casal</option>
+          <option value="p1">Natália</option>
+          <option value="p2">Karen</option>
         </select>
 
         <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Alternar tema">
           <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="openTransactionModal()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm shadow-indigo-500/25 transition">
+        <button onclick="openTransactionModal()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm shadow-indigo-500/25 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Nova Transação</span>
           <span class="sm:hidden">Lançar</span>
@@ -94,11 +92,11 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main id="main-content" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6"></main>
+  <!-- MAIN CONTENT (ROLAGEM INTERNA PARA MANTER O MENU INFERIOR VISÍVEL) -->
+  <main id="main-content" class="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 pb-6"></main>
 
-  <!-- BOTTOM NAVIGATION BAR (MOBILE + DESKTOP DOCK) -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]" id="bottom-nav"></nav>
+  <!-- BOTTOM NAVIGATION BAR (SEMPRE VISÍVEL NA TELA) -->
+  <nav class="shrink-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]" id="bottom-nav"></nav>
 
   <!-- MODAL: NOVA TRANSAÇÃO -->
   <div id="modal-transaction" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
@@ -239,7 +237,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script>
     const INITIAL_DATA = __INITIAL_DATA_JSON__;
 
-    // VETORES SVG FIÉIS AOS CARTÕES REAIS
     const BANK_LOGOS = {
       nubank: (size = 34) => `
         <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" class="shrink-0">
@@ -330,6 +327,17 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     let donutChartInstance = null;
 
     const formatBRL = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
+
+    function renderCoupleAvatar() {
+      const slot = document.getElementById('couple-avatar-slot');
+      if (!slot) return;
+      if (appState.couplePhotoB64) {
+        slot.innerHTML = `<img src="data:image/jpeg;base64,${appState.couplePhotoB64}" alt="Natália e Karen" class="w-full h-full object-cover object-top" />`;
+      } else {
+        slot.className = "w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 via-pink-500 to-orange-400 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm";
+        slot.textContent = "N&K";
+      }
+    }
 
     function detectBankIcon(label) {
       const s = (label || '').toLowerCase();
@@ -489,7 +497,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const recentTxs = [...txs].slice(-6).reverse();
 
       return `
-        <div class="space-y-6 tab-fade">
+        <div class="space-y-5 tab-fade">
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between mb-2">
@@ -793,7 +801,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     function renderRecurring() {
       return `
         <div class="space-y-6 tab-fade">
-          <!-- RECEITAS FIXAS (SALÁRIOS) -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
@@ -818,7 +825,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
           </div>
 
-          <!-- DESPESAS FIXAS -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
               <div>
@@ -998,6 +1004,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderAll() {
+      renderCoupleAvatar();
       renderNavigation();
       const main = document.getElementById('main-content');
       if (appState.activeTab === 'dashboard') {
