@@ -2,7 +2,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="pt-BR" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DuoFin — Natália & Karen</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +28,16 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .dark ::-webkit-scrollbar-thumb { background: #334155; }
 
@@ -47,188 +56,205 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       pointer-events: none;
     }
 
-    .tab-fade { animation: fadeIn 0.2s ease-out; }
+    .tab-fade { animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased h-screen overflow-hidden flex flex-col">
+<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased flex flex-col h-full">
 
-  <!-- TOP HEADER COM FOTO DO CASAL -->
-  <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 lg:px-8 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="couple-avatar-slot" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-indigo-500/40 shrink-0 shadow-sm"></div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 id="header-page-title" class="font-display font-bold text-base sm:text-xl text-slate-900 dark:text-white leading-tight truncate">Início</h1>
-            <span class="hidden md:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">Natália & Karen</span>
+  <!-- TOP HEADER RESPONSIVO -->
+  <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <!-- Linha 1: Avatar + Título + Botão Lançar (no mobile fica na mesma linha) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="couple-avatar-slot" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-indigo-500/40 shrink-0 shadow-sm"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="header-page-title" class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight truncate">Início</h1>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 shrink-0">Natália & Karen</span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">DuoFin • Natália & Karen</p>
           </div>
-          <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">DuoFin • Natália & Karen</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:hidden">
+          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Tema">
+            <i id="theme-icon-mobile" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button onclick="openTransactionModal()" class="flex items-center gap-1 bg-indigo-600 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Lançar</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
-        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"></select>
+      <!-- Linha 2 (mobile) / Direita (desktop): Filtros compactos -->
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
+        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
-        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="couple">Casal</option>
           <option value="p1">Natália</option>
           <option value="p2">Karen</option>
         </select>
 
-        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Alternar tema">
+        <button onclick="toggleDarkMode()" class="hidden sm:inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition" title="Alternar tema">
           <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="openTransactionModal()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm shadow-indigo-500/25 transition">
+        <button onclick="openTransactionModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Nova Transação</span>
-          <span class="sm:hidden">Lançar</span>
+          <span>Nova Transação</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT (ROLAGEM INTERNA PARA MANTER O MENU INFERIOR VISÍVEL) -->
-  <main id="main-content" class="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 pb-6"></main>
+  <!-- MAIN CONTENT (ROLAGEM INTERNA) -->
+  <main id="main-content" class="flex-1 overflow-y-auto overscroll-contain max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4"></main>
 
-  <!-- BOTTOM NAVIGATION BAR (SEMPRE VISÍVEL NA TELA) -->
-  <nav class="shrink-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 px-2 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]" id="bottom-nav"></nav>
+  <!-- BOTTOM NAVIGATION BAR (SEMPRE VISÍVEL NO RODAPÉ DA TELA) -->
+  <nav class="shrink-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 px-1.5 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]" id="bottom-nav"></nav>
+
+  <!-- OVERLAY DE SALVAMENTO -->
+  <div id="saving-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+      <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">Salvando e projetando...</span>
+    </div>
+  </div>
 
   <!-- MODAL: NOVA TRANSAÇÃO -->
-  <div id="modal-transaction" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto tab-fade">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Nova Transação</h3>
+  <div id="modal-transaction" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] overflow-y-auto tab-fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Nova Transação</h3>
         <button onclick="closeModal('modal-transaction')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-transaction" onsubmit="handleSaveTransaction(event)" class="p-6 space-y-4">
+      <form id="form-transaction" onsubmit="handleSaveTransaction(event)" class="p-5 space-y-3.5">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
           <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-sm font-semibold transition bg-rose-500 text-white shadow-sm">Despesa</button>
           <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300">Receita</button>
         </div>
         <input type="hidden" id="tx-type" value="expense" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Valor Total (R$)</label>
-            <input type="number" step="0.01" min="0.01" required id="tx-amount" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor Total (R$)</label>
+            <input type="number" step="0.01" min="0.01" required id="tx-amount" placeholder="0,00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Data</label>
-            <input type="date" required id="tx-date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Data</label>
+            <input type="date" required id="tx-date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Descrição</label>
-          <input type="text" required id="tx-desc" placeholder="Ex: Supermercado, Aluguel, Salário..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Descrição</label>
+          <input type="text" required id="tx-desc" placeholder="Ex: Supermercado, Aluguel, Salário..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Categoria / Origem</label>
-            <select id="tx-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Categoria / Origem</label>
+            <select id="tx-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
           <div id="tx-source-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Cartão / Meio de Pagamento</label>
-            <select id="tx-source" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio</label>
+            <select id="tx-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-2">
           <div id="tx-division-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Divisão</label>
-            <select id="tx-division" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold">
-              <option value="Proporcional (60/40)">Proporcional (60/40)</option>
-              <option value="Igual (50/50)">Igual (50/50)</option>
-              <option value="Individual - Natália">Individual - Natália</option>
-              <option value="Individual - Karen">Individual - Karen</option>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Divisão</label>
+            <select id="tx-division" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold">
+              <option value="Proporcional (60/40)">60/40</option>
+              <option value="Igual (50/50)">50/50</option>
+              <option value="Individual - Natália">Natália</option>
+              <option value="Individual - Karen">Karen</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Quem pagou/recebeu</label>
-            <select id="tx-paidby" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold">
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Pagou/Recebeu</label>
+            <select id="tx-paidby" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold">
               <option value="Natália">Natália</option>
               <option value="Karen">Karen</option>
-              <option value="Casal">Casal / Conjunto</option>
+              <option value="Casal">Casal</option>
             </select>
           </div>
           <div id="tx-installments-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Parcelas</label>
-            <input type="number" min="1" max="60" value="1" id="tx-installments" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold" />
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Parcelas</label>
+            <input type="number" min="1" max="60" value="1" id="tx-installments" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold" />
           </div>
         </div>
 
-        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 cursor-pointer">
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 cursor-pointer">
           <input type="checkbox" id="tx-fixed" class="w-4 h-4 rounded text-indigo-600" />
-          <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Lançamento fixo mensal (repete automaticamente todos os meses, ex: Salário, Aluguel, Internet)</span>
+          <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Fixo mensal (projeta automaticamente todos os meses, ex: Salário, Aluguel)</span>
         </label>
 
-        <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800">
-          <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Salvar Lançamento</button>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: NOVA META -->
-  <div id="modal-goal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md tab-fade">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Nova Meta do Casal</h3>
-        <button onclick="closeModal('modal-goal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <div id="modal-goal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md tab-fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Nova Meta do Casal</h3>
+        <button onclick="closeModal('modal-goal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="handleSaveGoal(event)" class="p-6 space-y-4">
+      <form onsubmit="handleSaveGoal(event)" class="p-5 space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nome da Meta</label>
-          <input type="text" required id="goal-name" placeholder="Ex: Reserva de Emergência, Viagem..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input type="text" required id="goal-name" placeholder="Ex: Reserva, Viagem..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor Alvo (R$)</label>
-            <input type="number" step="100" min="1" required id="goal-target" placeholder="20000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="number" step="100" min="1" required id="goal-target" placeholder="20000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Já Guardado (R$)</label>
-            <input type="number" step="50" min="0" required id="goal-current" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="number" step="50" min="0" required id="goal-current" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeModal('modal-goal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Criar Meta</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-goal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Criar Meta</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: APORTAR NA META -->
-  <div id="modal-contribute" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm tab-fade">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Aportar na Meta</h3>
-        <button onclick="closeModal('modal-contribute')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <div id="modal-contribute" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-sm tab-fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Aportar na Meta</h3>
+        <button onclick="closeModal('modal-contribute')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="handleContributeGoal(event)" class="p-6 space-y-4">
+      <form onsubmit="handleContributeGoal(event)" class="p-5 space-y-3.5">
         <input type="hidden" id="contrib-goal-idx" />
-        <p class="text-sm text-slate-600 dark:text-slate-300">Quanto vocês desejam aportar em <strong id="contrib-goal-name" class="text-indigo-600 dark:text-indigo-400"></strong>?</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300">Quanto aportar em <strong id="contrib-goal-name" class="text-indigo-600"></strong>?</p>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor do Aporte (R$)</label>
-          <input type="number" step="10" min="1" required id="contrib-amount" placeholder="500,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor (R$)</label>
+          <input type="number" step="10" min="1" required id="contrib-amount" placeholder="500,00" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeModal('modal-contribute')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Confirmar Aporte</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-contribute')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Confirmar</button>
         </div>
       </form>
     </div>
@@ -236,6 +262,25 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <script>
     const INITIAL_DATA = __INITIAL_DATA_JSON__;
+
+    // Ajusta automaticamente a altura do iframe pai no Streamlit para caber exatamente na tela do celular/PC
+    function syncIframeHeight() {
+      try {
+        const parentWin = window.parent;
+        if (parentWin && parentWin.document) {
+          const vh = parentWin.innerHeight || window.innerHeight;
+          const targetH = Math.max(520, vh - 42);
+          const iframes = parentWin.document.querySelectorAll('iframe');
+          iframes.forEach(fr => {
+            if (fr.contentWindow === window) {
+              fr.style.height = targetH + 'px';
+              fr.style.maxHeight = targetH + 'px';
+            }
+          });
+        }
+      } catch (err) {}
+    }
+    window.addEventListener('resize', syncIframeHeight);
 
     const BANK_LOGOS = {
       nubank: (size = 34) => `
@@ -314,8 +359,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       </svg>`;
 
     const appState = {
-      activeTab: 'dashboard',
-      monthFilter: 'all',
+      activeTab: INITIAL_DATA.initialTab || 'dashboard',
+      monthFilter: INITIAL_DATA.initialMonth || 'all',
       viewFilter: 'couple',
       cardHolderFilter: 'Todos',
       selectedCardId: INITIAL_DATA.cards[0]?.id || '',
@@ -334,7 +379,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (appState.couplePhotoB64) {
         slot.innerHTML = `<img src="data:image/jpeg;base64,${appState.couplePhotoB64}" alt="Natália e Karen" class="w-full h-full object-cover object-top" />`;
       } else {
-        slot.className = "w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 via-pink-500 to-orange-400 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm";
+        slot.className = "w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 via-pink-500 to-orange-400 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm";
         slot.textContent = "N&K";
       }
     }
@@ -372,13 +417,13 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       bottomNav.innerHTML = `<div class="max-w-3xl mx-auto grid grid-cols-5 gap-1">` + NAV_ITEMS.map(item => {
         const active = appState.activeTab === item.id;
         return `
-          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition ${
             active
               ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/50'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }">
-            <i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i>
-            <span class="text-[11px] font-bold">${item.label}</span>
+            <i data-lucide="${item.icon}" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
+            <span class="text-[10px] sm:text-[11px] font-bold">${item.label}</span>
           </button>`;
       }).join('') + `</div>`;
 
@@ -408,7 +453,10 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
-      document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      ['theme-icon', 'theme-icon-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      });
       lucide.createIcons();
       if (appState.activeTab === 'dashboard') renderDashboardCharts();
     }
@@ -425,28 +473,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             : 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400';
 
       return `
-        <div class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-          <div class="flex items-center gap-3.5 min-w-0">
-            ${iconFn(36)}
+        <div class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            ${iconFn(34)}
             <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${tx.desc}</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${tx.desc}</p>
                 ${tx.isFixed ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-[10px] font-bold text-indigo-600 dark:text-indigo-300">Fixo</span>` : ''}
                 ${tx.parcela && tx.parcela !== '1/1' && tx.parcela !== 'Recorrente' ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">${tx.parcela}</span>` : ''}
               </div>
-              <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex-wrap">
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex-wrap">
                 <span class="font-medium text-slate-600 dark:text-slate-300">${tx.source}</span>
                 <span>•</span>
                 <span>${tx.date}</span>
-                <span>•</span>
-                <span>${tx.category}</span>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
             <div class="text-right">
-              <p class="font-display font-bold text-sm ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
+              <p class="font-display font-bold text-xs sm:text-sm ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
                 ${isIncome ? '+' : '-'} ${formatBRL(tx.amount)}
               </p>
               <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${badgeColor}">
@@ -454,7 +500,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
               </span>
             </div>
             ${tx.rowIndex !== undefined ? `
-              <button onclick="requestDeleteRow(${tx.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir lançamento">
+              <button onclick="requestDeleteRow('${tx.type}', ${tx.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="Excluir">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             ` : ''}
@@ -494,93 +540,76 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         acertoHtml = `<strong>Karen</strong> deve <strong class="text-rose-600 dark:text-rose-400">${formatBRL(Math.abs(saldoKar))}</strong> para <strong>Natália</strong>`;
       }
 
-      const recentTxs = [...txs].slice(-6).reverse();
+      const recentTxs = [...txs].slice(-8).reverse();
 
       return `
-        <div class="space-y-5 tab-fade">
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Saldo do Período</span>
-                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
-              </div>
-              <p class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">${formatBRL(netBalance)}</p>
-              <p class="text-xs text-slate-400 mt-1">Receitas − Despesas (incl. fixos)</p>
+        <div class="space-y-4 tab-fade">
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase">Saldo</span>
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatBRL(netBalance)}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Receitas − Despesas</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Receitas</span>
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-5 h-5"></i></div>
-              </div>
-              <p class="font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${formatBRL(totalIncome)}</p>
-              <p class="text-xs text-slate-400 mt-1">${incomes.length} entrada(s) (incl. fixas)</p>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase">Receitas</span>
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${formatBRL(totalIncome)}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${incomes.length} entrada(s)</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Despesas</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-5 h-5"></i></div>
-              </div>
-              <p class="font-display text-2xl font-extrabold text-rose-600 dark:text-rose-400">${formatBRL(totalExpense)}</p>
-              <p class="text-xs text-slate-400 mt-1">${expenses.length} lançamento(s)</p>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase">Despesas</span>
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${formatBRL(totalExpense)}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${expenses.length} lançamento(s)</p>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer hover:border-indigo-300 transition" onclick="switchTab('goals')">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Reservas & Metas</span>
-                <div class="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></div>
-              </div>
-              <p class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">${formatBRL(appState.totalSavedGoals)}</p>
-              <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-1">Ver metas &rarr;</p>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer" onclick="switchTab('goals')">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase">Metas</span>
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatBRL(appState.totalSavedGoals)}</p>
+              <p class="text-[11px] text-indigo-600 font-semibold mt-0.5">Ver metas &rarr;</p>
             </div>
           </div>
 
-          <!-- BALANÇOS INDIVIDUAIS + ACERTO -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
-                <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase">Balanço — Somente Natália</span>
-                <p class="font-display font-extrabold text-xl text-slate-900 dark:text-white mt-1">${formatBRL(balNat)}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Receitas: ${formatBRL(recNat)} • Despesas: ${formatBRL(despNat)}</p>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
+                <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">Balanço — Natália</span>
+                <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${formatBRL(balNat)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Rec: ${formatBRL(recNat)} • Desp: ${formatBRL(despNat)}</p>
               </div>
 
-              <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
-                <span class="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase">Balanço — Somente Karen</span>
-                <p class="font-display font-extrabold text-xl text-slate-900 dark:text-white mt-1">${formatBRL(balKar)}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Receitas: ${formatBRL(recKar)} • Despesas: ${formatBRL(despKar)}</p>
+              <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 uppercase">Balanço — Karen</span>
+                <p class="font-display font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">${formatBRL(balKar)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Rec: ${formatBRL(recKar)} • Desp: ${formatBRL(despKar)}</p>
               </div>
 
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                <span class="text-xs font-bold text-slate-400 uppercase">Acerto do Período</span>
-                <p class="text-sm text-slate-800 dark:text-slate-100 mt-2">${acertoHtml}</p>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <span class="text-[11px] font-bold text-slate-400 uppercase">Acerto do Período</span>
+                <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 mt-1.5">${acertoHtml}</p>
               </div>
             </div>
           </div>
 
-          <!-- GRÁFICOS -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Despesas por Cartão / Meio</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuição por cartão e meio de pagamento</p>
-              <div class="h-64 relative"><canvas id="chart-bar-sources"></canvas></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">Despesas por Cartão / Meio</h3>
+              <div class="h-56 relative"><canvas id="chart-bar-sources"></canvas></div>
             </div>
 
-            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Gastos por Categoria</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Categorias no período selecionado</p>
-              <div class="h-64 relative"><canvas id="chart-donut-categories"></canvas></div>
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">Gastos por Categoria</h3>
+              <div class="h-56 relative"><canvas id="chart-donut-categories"></canvas></div>
             </div>
           </div>
 
-          <!-- ÚLTIMOS LANÇAMENTOS -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Últimos Lançamentos</h3>
-              <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ver extrato completo &rarr;</button>
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Últimos Lançamentos</h3>
+              <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ver tudo &rarr;</button>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-              ${recentTxs.length === 0 ? `<p class="p-8 text-center text-sm text-slate-400">Nenhum lançamento encontrado.</p>` : recentTxs.map(renderTransactionRow).join('')}
+              ${recentTxs.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento encontrado.</p>` : recentTxs.map(renderTransactionRow).join('')}
             </div>
           </div>
         </div>
@@ -616,8 +645,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             maintainAspectRatio: false,
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => formatBRL(c.raw) } } },
             scales: {
-              x: { grid: { display: false }, ticks: { color: textColor } },
-              y: { grid: { color: gridColor }, ticks: { color: textColor, callback: (v) => 'R$ ' + v } }
+              x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+              y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: (v) => 'R$ ' + v } }
             }
           }
         });
@@ -643,9 +672,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '68%',
+            cutout: '65%',
             plugins: {
-              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 10 } } },
               tooltip: { callbacks: { label: (c) => `${c.label}: ${formatBRL(c.raw)}` } }
             }
           }
@@ -667,38 +696,35 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const diff = Number((realVal - calcTotal).toFixed(2));
 
       return `
-        <div class="space-y-6 tab-fade">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Seleção por Titular</span>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Filtre por titular quando você e a Karen tiverem cartões iguais</p>
-            </div>
+        <div class="space-y-4 tab-fade">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase text-indigo-600">Titular do Cartão:</span>
             <div class="flex flex-wrap gap-1.5">
               ${holders.map(h => `
-                <button onclick="setCardHolderFilter('${h}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                <button onclick="setCardHolderFilter('${h}')" class="px-3 py-1 rounded-xl text-xs font-semibold transition ${
                   appState.cardHolderFilter === h
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }">${h}</button>
               `).join('')}
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
             ${visibleCards.map(card => {
               const isSel = selectedCard && card.id === selectedCard.id;
               const sumCard = appState.transactions
                 .filter(t => t.type === 'expense' && t.source === card.label && (!monthFilter || t.month === monthFilter))
                 .reduce((s, t) => s + t.amount, 0);
-              const bLogo = detectBankIcon(card.name)(28);
-              const nLogo = card.network === 'visa' ? NETWORK_LOGOS.visa(20) : NETWORK_LOGOS.mastercard(22);
+              const bLogo = detectBankIcon(card.name)(26);
+              const nLogo = card.network === 'visa' ? NETWORK_LOGOS.visa(18) : NETWORK_LOGOS.mastercard(20);
 
               return `
-                <div onclick="selectCard('${card.id}')" class="cursor-pointer rounded-2xl p-5 text-white card-sheen transition ${
-                  isSel ? 'ring-4 ring-indigo-500/60 scale-[1.01] shadow-xl' : 'opacity-95 hover:opacity-100 shadow-md'
+                <div onclick="selectCard('${card.id}')" class="cursor-pointer rounded-2xl p-4 text-white card-sheen transition ${
+                  isSel ? 'ring-4 ring-indigo-500/60 shadow-xl' : 'opacity-95 shadow-md'
                 }" style="background: ${card.gradient};">
-                  <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2.5">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
                       ${bLogo}
                       <div>
                         <span class="font-display font-bold text-sm block leading-tight">${card.name}</span>
@@ -707,17 +733,14 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                     </div>
                     ${nLogo}
                   </div>
-                  <div class="flex items-center justify-between my-3">
-                    <div class="flex items-center gap-2">
-                      ${CHIP_SVG}
-                      ${CONTACTLESS_SVG}
-                    </div>
-                    <span class="text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full">Fecha ${card.closingDay} • Vence ${card.dueDay}</span>
+                  <div class="flex items-center justify-between my-2.5">
+                    <div class="flex items-center gap-2">${CHIP_SVG}${CONTACTLESS_SVG}</div>
+                    <span class="text-[11px] font-medium bg-white/15 px-2 py-0.5 rounded-full">Fecha ${card.closingDay} • Vence ${card.dueDay}</span>
                   </div>
-                  <div class="flex items-end justify-between mt-3">
+                  <div class="flex items-end justify-between mt-2">
                     <div>
-                      <span class="block text-[10px] uppercase tracking-wider text-white/75">Total ${monthFilter || 'Geral'}</span>
-                      <span class="font-display font-extrabold text-lg">${formatBRL(sumCard)}</span>
+                      <span class="block text-[10px] uppercase text-white/75">Total ${monthFilter || 'Geral'}</span>
+                      <span class="font-display font-extrabold text-base sm:text-lg">${formatBRL(sumCard)}</span>
                     </div>
                     <span class="text-xs font-semibold underline">${isSel ? 'Selecionado' : 'Conferir'}</span>
                   </div>
@@ -728,34 +751,34 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           ${selectedCard ? `
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-              <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Conferir Fatura — ${selectedCard.label}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Mês: ${monthFilter || 'Todos'} • Inclui despesas fixas</p>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Conferir Fatura — ${selectedCard.label}</h3>
+                  <p class="text-xs text-slate-500">Mês: ${monthFilter || 'Todos'}</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <label class="text-xs font-semibold text-slate-500">Fatura Real (R$):</label>
-                  <input type="number" step="1" value="${realVal.toFixed(2)}" onchange="setBankInvoiceReal(this.value)" class="w-32 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+                  <label class="text-xs font-semibold text-slate-500">Real (R$):</label>
+                  <input type="number" step="1" value="${realVal.toFixed(2)}" onchange="setBankInvoiceReal(this.value)" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-xs font-bold" />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+              <div class="grid grid-cols-3 gap-2 p-4 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
                 <div>
-                  <span class="text-xs font-semibold text-slate-500 uppercase">Calculado no App</span>
-                  <p class="font-display font-extrabold text-xl text-slate-900 dark:text-white mt-0.5">${formatBRL(calcTotal)}</p>
+                  <span class="text-[10px] font-semibold text-slate-500 uppercase">Calculado</span>
+                  <p class="font-display font-extrabold text-sm sm:text-lg text-slate-900 dark:text-white">${formatBRL(calcTotal)}</p>
                 </div>
                 <div>
-                  <span class="text-xs font-semibold text-slate-500 uppercase">Fatura Informada</span>
-                  <p class="font-display font-extrabold text-xl text-indigo-600 dark:text-indigo-400 mt-0.5">${formatBRL(realVal)}</p>
+                  <span class="text-[10px] font-semibold text-slate-500 uppercase">Informado</span>
+                  <p class="font-display font-extrabold text-sm sm:text-lg text-indigo-600">${formatBRL(realVal)}</p>
                 </div>
                 <div>
-                  <span class="text-xs font-semibold text-slate-500 uppercase">Diferença</span>
-                  <p class="font-display font-extrabold text-xl ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-rose-600'} mt-0.5">${formatBRL(diff)}</p>
+                  <span class="text-[10px] font-semibold text-slate-500 uppercase">Diferença</span>
+                  <p class="font-display font-extrabold text-sm sm:text-lg ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(diff)}</p>
                 </div>
               </div>
 
               <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-                ${cardTxs.length === 0 ? `<p class="p-6 text-center text-sm text-slate-400">Nenhum lançamento para este cartão no período.</p>` : cardTxs.map(renderTransactionRow).join('')}
+                ${cardTxs.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento para este cartão no período.</p>` : cardTxs.map(renderTransactionRow).join('')}
               </div>
             </div>
           ` : ''}
@@ -784,15 +807,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const txs = [...getFilteredTransactions()].reverse();
       return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden tab-fade">
-          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Extrato de Lançamentos</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${txs.length} registro(s) exibido(s)</p>
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Extrato Completo</h3>
+              <p class="text-xs text-slate-500">${txs.length} registro(s)</p>
             </div>
-            <button onclick="openTransactionModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Novo Gasto / Receita</button>
+            <button onclick="openTransactionModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Lançar</button>
           </div>
           <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-            ${txs.length === 0 ? `<p class="p-8 text-center text-sm text-slate-400">Nenhum lançamento encontrado.</p>` : txs.map(renderTransactionRow).join('')}
+            ${txs.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhum lançamento encontrado.</p>` : txs.map(renderTransactionRow).join('')}
           </div>
         </div>
       `;
@@ -800,24 +823,24 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderRecurring() {
       return `
-        <div class="space-y-6 tab-fade">
+        <div class="space-y-4 tab-fade">
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Receitas Fixas Mensais (Salários)</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Entram automaticamente todos os meses sem precisar relançar</p>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Receitas Fixas (Salários)</h3>
+                <p class="text-[11px] text-slate-500">Projetadas automaticamente em todos os meses</p>
               </div>
-              <button onclick="openTransactionModal('income')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Receita Fixa</button>
+              <button onclick="openTransactionModal('income')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Receita Fixa</button>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-              ${appState.fixedIncomes.length === 0 ? `<p class="p-6 text-center text-sm text-slate-400">Nenhuma receita fixa cadastrada ainda.</p>` : appState.fixedIncomes.map((r, idx) => `
-                <div class="flex items-center justify-between px-5 py-3.5">
+              ${appState.fixedIncomes.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhuma receita fixa cadastrada.</p>` : appState.fixedIncomes.map((r, idx) => `
+                <div class="flex items-center justify-between px-4 py-3">
                   <div>
-                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
-                    <p class="text-xs text-slate-500">${r.origem} • Recebido por: <strong>${r.quem_recebeu}</strong></p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
+                    <p class="text-[11px] text-slate-500">${r.origem} • <strong>${r.quem_recebeu}</strong></p>
                   </div>
-                  <div class="flex items-center gap-3">
-                    <span class="font-display font-bold text-sm text-emerald-600 dark:text-emerald-400">+ ${formatBRL(r.valor)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-xs sm:text-sm text-emerald-600">+ ${formatBRL(r.valor)}</span>
                     <button onclick="deleteFixedIncome(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
                 </div>
@@ -826,22 +849,22 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Despesas Fixas Mensais</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Contas recorrentes incluídas automaticamente em todos os meses</p>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais</h3>
+                <p class="text-[11px] text-slate-500">Projetadas automaticamente em todos os meses</p>
               </div>
-              <button onclick="openTransactionModal('expense')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Despesa Fixa</button>
+              <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Despesa Fixa</button>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
-              ${appState.recurring.length === 0 ? `<p class="p-6 text-center text-sm text-slate-400">Nenhuma despesa fixa cadastrada.</p>` : appState.recurring.map((r, idx) => `
-                <div class="flex items-center justify-between px-5 py-3.5">
+              ${appState.recurring.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhuma despesa fixa cadastrada.</p>` : appState.recurring.map((r, idx) => `
+                <div class="flex items-center justify-between px-4 py-3">
                   <div>
-                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
-                    <p class="text-xs text-slate-500">${r.categoria} • ${r.divisao} • ${r.meio}</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
+                    <p class="text-[11px] text-slate-500">${r.categoria} • ${r.divisao} • ${r.meio}</p>
                   </div>
-                  <div class="flex items-center gap-3">
-                    <span class="font-display font-bold text-sm text-slate-900 dark:text-white">- ${formatBRL(r.valor)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white">- ${formatBRL(r.valor)}</span>
                     <button onclick="deleteFixedExpense(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
                 </div>
@@ -854,26 +877,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderGoals() {
       return `
-        <div class="space-y-5 tab-fade">
+        <div class="space-y-4 tab-fade">
           <div class="flex justify-between items-center">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Reservas & Metas do Casal</h3>
-              <p class="text-xs text-slate-500">Acompanhe os objetivos financeiros compartilhados</p>
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Reservas & Metas do Casal</h3>
+              <p class="text-xs text-slate-500">Objetivos compartilhados</p>
             </div>
-            <button onclick="openModal('modal-goal')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Nova Meta</button>
+            <button onclick="openModal('modal-goal')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Nova Meta</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${appState.goals.length === 0 ? `<p class="text-sm text-slate-400">Nenhuma meta cadastrada ainda.</p>` : appState.goals.map((g, idx) => {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${appState.goals.length === 0 ? `<p class="text-xs text-slate-400">Nenhuma meta cadastrada ainda.</p>` : appState.goals.map((g, idx) => {
               const alvo = Math.max(g.alvo || 1, 0.01);
               const guard = g.guardado || 0;
               const pct = Math.min(100, Math.round((guard / alvo) * 100));
               return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
                   <div class="flex items-center justify-between">
-                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">${g.nome}</h3>
-                    <button onclick="openContributeModal(${idx}, '${g.nome.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 transition">+ Aportar</button>
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">${g.nome}</h3>
+                    <button onclick="openContributeModal(${idx}, '${g.nome.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">+ Aportar</button>
                   </div>
-                  <div class="flex justify-between text-sm font-bold">
+                  <div class="flex justify-between text-xs sm:text-sm font-bold">
                     <span>${formatBRL(guard)}</span>
                     <span class="text-slate-400">Alvo: ${formatBRL(alvo)} (${pct}%)</span>
                   </div>
@@ -938,13 +961,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function postToPython(payload) {
-      window.parent.postMessage({ isStreamlitMessage: true, type: 'streamlit:setComponentValue', value: payload }, '*');
+    // Envia a ação gravando na query string da janela pai do Streamlit (funciona 100% no PC e no 4G/5G)
+    function sendActionToStreamlit(payload) {
+      openModal('saving-overlay');
+      payload.tab = appState.activeTab;
+      payload.nonce = Date.now();
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      try {
+        const parentUrl = new URL(window.parent.location.href);
+        parentUrl.searchParams.set('duofin_cmd', encoded);
+        window.parent.location.href = parentUrl.toString();
+      } catch (e) {
+        const curUrl = new URL(window.location.href);
+        curUrl.searchParams.set('duofin_cmd', encoded);
+        window.location.href = curUrl.toString();
+      }
     }
 
     function handleSaveTransaction(e) {
       e.preventDefault();
-      postToPython({
+      sendActionToStreamlit({
         action: 'add_transaction',
         tx_type: document.getElementById('tx-type').value,
         amount: parseFloat(document.getElementById('tx-amount').value),
@@ -955,34 +991,30 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         division: document.getElementById('tx-division').value,
         paidBy: document.getElementById('tx-paidby').value,
         installments: parseInt(document.getElementById('tx-installments').value, 10) || 1,
-        isFixed: document.getElementById('tx-fixed').checked,
-        nonce: Date.now()
+        isFixed: document.getElementById('tx-fixed').checked
       });
-      closeModal('modal-transaction');
     }
 
-    function requestDeleteRow(rowIndex) {
-      postToPython({ action: 'delete_expense_row', rowIndex, nonce: Date.now() });
+    function requestDeleteRow(txType, rowIndex) {
+      sendActionToStreamlit({ action: 'delete_row', tx_type: txType, rowIndex });
     }
 
     function deleteFixedIncome(idx) {
-      postToPython({ action: 'delete_fixed_income', idx, nonce: Date.now() });
+      sendActionToStreamlit({ action: 'delete_fixed_income', idx });
     }
 
     function deleteFixedExpense(idx) {
-      postToPython({ action: 'delete_fixed_expense', idx, nonce: Date.now() });
+      sendActionToStreamlit({ action: 'delete_fixed_expense', idx });
     }
 
     function handleSaveGoal(e) {
       e.preventDefault();
-      postToPython({
+      sendActionToStreamlit({
         action: 'create_goal',
         name: document.getElementById('goal-name').value.trim(),
         target: parseFloat(document.getElementById('goal-target').value) || 0,
-        current: parseFloat(document.getElementById('goal-current').value) || 0,
-        nonce: Date.now()
+        current: parseFloat(document.getElementById('goal-current').value) || 0
       });
-      closeModal('modal-goal');
     }
 
     function openContributeModal(idx, name) {
@@ -994,16 +1026,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function handleContributeGoal(e) {
       e.preventDefault();
-      postToPython({
+      sendActionToStreamlit({
         action: 'contribute_goal',
         goalIdx: parseInt(document.getElementById('contrib-goal-idx').value, 10),
-        amount: parseFloat(document.getElementById('contrib-amount').value) || 0,
-        nonce: Date.now()
+        amount: parseFloat(document.getElementById('contrib-amount').value) || 0
       });
-      closeModal('modal-contribute');
     }
 
     function renderAll() {
+      syncIframeHeight();
       renderCoupleAvatar();
       renderNavigation();
       const main = document.getElementById('main-content');
@@ -1026,7 +1057,10 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      syncIframeHeight();
+      renderAll();
+    });
   </script>
 </body>
 </html>
