@@ -172,8 +172,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="tx-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
           <div id="tx-source-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio / Pix</label>
-            <select id="tx-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Débito / Pix</label>
+            <select id="tx-source" onchange="syncPaymentStatusUI()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm"></select>
           </div>
         </div>
 
@@ -201,16 +201,20 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-900/40 cursor-pointer">
-            <input type="checkbox" id="tx-is-pix" class="w-4 h-4 rounded text-teal-600" />
-            <span class="text-xs font-semibold text-teal-900 dark:text-teal-200">Pagamento via Pix</span>
+        <!-- REGRA: CARTÃO FICA PENDENTE ATÉ PAGAR FATURA; DÉBITO/PIX PERMITE INFORMAR PAGO E DATA -->
+        <div id="tx-debit-pix-payment-box" class="hidden space-y-2 p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-900/40">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="tx-paid" onchange="togglePaidDateInput()" class="w-4 h-4 rounded text-emerald-600" />
+            <span class="text-xs font-bold text-teal-950 dark:text-teal-200">Pago (Débito / Pix)</span>
           </label>
+          <div id="tx-paid-date-wrap" class="hidden">
+            <label class="block text-[11px] font-semibold text-teal-900 dark:text-teal-200 mb-1">Data em que foi pago</label>
+            <input type="date" id="tx-paid-date" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-teal-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+        </div>
 
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/40 cursor-pointer">
-            <input type="checkbox" id="tx-paid" checked class="w-4 h-4 rounded text-emerald-600" />
-            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Pago no mês</span>
-          </label>
+        <div id="tx-card-payment-notice" class="hidden p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/40 text-[11px] font-medium text-amber-900 dark:text-amber-200">
+          Lançamento de cartão fica como <strong>Pendente</strong> até você marcar a fatura como paga na aba <strong>Cartões</strong>.
         </div>
 
         <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 via-pink-50/80 to-orange-50/80 dark:from-purple-950/30 dark:via-pink-950/30 dark:to-orange-950/30 border border-pink-200/60 dark:border-pink-900/40 cursor-pointer">
@@ -259,8 +263,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="edit-tx-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
           </div>
           <div id="edit-tx-source-wrap">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Meio / Pix</label>
-            <select id="edit-tx-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Débito / Pix</label>
+            <select id="edit-tx-source" onchange="syncEditPaymentStatusUI()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
           </div>
         </div>
 
@@ -293,15 +297,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </select>
         </div>
 
-        <div id="edit-tx-checks" class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 cursor-pointer">
-            <input type="checkbox" id="edit-tx-pix" class="w-4 h-4 rounded text-teal-600" />
-            <span class="text-xs font-semibold text-teal-900 dark:text-teal-200">É Pix</span>
+        <div id="edit-tx-debit-pix-box" class="hidden space-y-2 p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="edit-tx-paid" onchange="toggleEditPaidDateInput()" class="w-4 h-4 rounded text-emerald-600" />
+            <span class="text-xs font-bold text-teal-950 dark:text-teal-200">Pago (Débito / Pix)</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 cursor-pointer">
-            <input type="checkbox" id="edit-tx-paid" class="w-4 h-4 rounded text-emerald-600" />
-            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Pago no mês</span>
-          </label>
+          <div id="edit-tx-paid-date-wrap" class="hidden">
+            <label class="block text-[11px] font-semibold text-teal-900 dark:text-teal-200 mb-1">Data em que foi pago (DD/MM/AAAA)</label>
+            <input type="text" id="edit-tx-paid-date" placeholder="30/11/2026" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-teal-200 text-xs font-semibold" />
+          </div>
         </div>
 
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
@@ -312,7 +316,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- MODAL: INCLUIR / EDITAR CARTÃO (COM LIMITE) -->
+  <!-- MODAL: INCLUIR / EDITAR CARTÃO -->
   <div id="modal-card" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[88vh] overflow-y-auto tab-fade">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
@@ -536,14 +540,18 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const formatBRL = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
 
+    function isDebitOrPixSource(sourceLabel) {
+      const s = (sourceLabel || '').toLowerCase();
+      return s.includes('pix') || s.includes('débito') || s.includes('debito');
+    }
+
     function isPixTx(tx) {
-      if (tx.isPix) return true;
       const combo = `${tx.source || ''} ${tx.desc || ''}`.toLowerCase();
       return combo.includes('pix');
     }
 
     function isPaidTx(tx) {
-      return tx.isPaid !== false;
+      return Boolean(tx.isPaid);
     }
 
     function renderCoupleAvatar() {
@@ -582,8 +590,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Início', icon: 'layout-dashboard', subtitle: 'Resumo financeiro — Natália & Karen' },
-      { id: 'cards', label: 'Cartões', icon: 'credit-card', subtitle: 'Limites, fechamento, vencimento e faturas' },
-      { id: 'expenses', label: 'Extrato', icon: 'receipt', subtitle: 'Despesas, Pix, check de pago e receitas' },
+      { id: 'cards', label: 'Cartões', icon: 'credit-card', subtitle: 'Limites, fechamento e pagamento de fatura' },
+      { id: 'expenses', label: 'Extrato', icon: 'receipt', subtitle: 'Despesas, Pix, status de pago e receitas' },
       { id: 'recurring', label: 'Fixos', icon: 'repeat', subtitle: 'Receitas e despesas fixas mensais' },
       { id: 'goals', label: 'Metas', icon: 'target', subtitle: 'Reservas e objetivos compartilhados' }
     ];
@@ -646,6 +654,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const isIncome = tx.type === 'income';
       const pixFlag = isPixTx(tx);
       const paidFlag = isPaidTx(tx);
+      const canManualToggle = !isIncome && tx.rowIndex !== undefined && isDebitOrPixSource(tx.source);
       const iconFn = detectBankIcon(tx.source, pixFlag && !isIncome);
 
       const badgeColor = isIncome
@@ -655,6 +664,10 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           : tx.divisao && tx.divisao.includes('Natália')
             ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400'
             : 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400';
+
+      const pagoLabel = paidFlag
+        ? (tx.paidDate ? `✓ Pago (${tx.paidDate})` : '✓ Pago')
+        : 'Pendente';
 
       return `
         <div class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-pink-50/40 dark:hover:bg-slate-800/40 transition">
@@ -678,15 +691,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            ${!isIncome && tx.rowIndex !== undefined ? `
-              <button onclick="togglePaidRow(${tx.rowIndex}, ${!paidFlag})" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
-                paidFlag
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
-                  : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
-              }" title="Marcar/desmarcar pago no mês">
-                ${paidFlag ? '✓ Pago' : 'Pendente'}
-              </button>
-            ` : ''}
+            ${!isIncome ? (
+              canManualToggle
+                ? `<button onclick="togglePaidRow(${tx.rowIndex}, ${!paidFlag})" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+                    paidFlag
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'
+                  }" title="Alternar pago / data de pagamento">${pagoLabel}</button>`
+                : `<span class="px-2 py-1 rounded-lg text-[10px] font-bold border ${
+                    paidFlag
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }">${pagoLabel}</span>`
+            ) : ''}
 
             <div class="text-right mx-1">
               <p class="font-display font-bold text-xs sm:text-sm ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
@@ -748,10 +765,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-4 tab-fade">
-          <!-- FAIXA RESUMO DO MÊS: PAGO VS PENDENTE + PIX -->
           <div class="duofin-soft-banner rounded-2xl p-3.5 border border-pink-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-3 text-xs">
-              <span class="font-bold text-emerald-700 dark:text-emerald-300">✓ Pago no mês: ${formatBRL(paidExpense)}</span>
+              <span class="font-bold text-emerald-700 dark:text-emerald-300">✓ Pago: ${formatBRL(paidExpense)}</span>
               <span class="font-bold text-orange-600 dark:text-orange-300">• Pendente: ${formatBRL(pendingExpense)}</span>
               <span class="font-bold text-teal-700 dark:text-teal-300">• Pix: ${formatBRL(pixTotal)}</span>
             </div>
@@ -945,6 +961,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       sendActionToStreamlit({ action: 'delete_card', cardId });
     }
 
+    function payCardInvoice(cardLabel, monthRef, markAsPaid = true) {
+      sendActionToStreamlit({
+        action: 'pay_card_invoice',
+        cardLabel,
+        month: monthRef || '',
+        isPaid: markAsPaid
+      });
+    }
+
     function renderCards() {
       const holders = ['Todos', ...new Set(appState.cards.map(c => c.holder))];
       const visibleCards = appState.cards.filter(c => appState.cardHolderFilter === 'Todos' || c.holder === appState.cardHolderFilter);
@@ -955,6 +980,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         ? appState.transactions.filter(t => t.type === 'expense' && t.source === selectedCard.label && (!monthFilter || t.month === monthFilter))
         : [];
       const calcTotal = cardTxs.reduce((s, t) => s + t.amount, 0);
+      const allCardPaid = cardTxs.length > 0 && cardTxs.every(isPaidTx);
       const realVal = appState.bankInvoiceReal !== null ? appState.bankInvoiceReal : calcTotal;
       const diff = Number((realVal - calcTotal).toFixed(2));
 
@@ -978,9 +1004,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
             ${visibleCards.map(card => {
               const isSel = selectedCard && card.id === selectedCard.id;
-              const sumCard = appState.transactions
-                .filter(t => t.type === 'expense' && t.source === card.label && (!monthFilter || t.month === monthFilter))
-                .reduce((s, t) => s + t.amount, 0);
+              const cTxs = appState.transactions.filter(t => t.type === 'expense' && t.source === card.label && (!monthFilter || t.month === monthFilter));
+              const sumCard = cTxs.reduce((s, t) => s + t.amount, 0);
+              const fatPaga = cTxs.length > 0 && cTxs.every(isPaidTx);
               const lim = parseFloat(card.limit || 0);
               const pctLim = lim > 0 ? Math.min(100, Math.round((sumCard / lim) * 100)) : 0;
               const dispLim = lim > 0 ? Math.max(0, lim - sumCard) : 0;
@@ -1011,7 +1037,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                         <span class="block text-[10px] uppercase text-white/75">Fatura ${monthFilter || 'Geral'}</span>
                         <span class="font-display font-extrabold text-base sm:text-lg">${formatBRL(sumCard)}</span>
                       </div>
-                      <span class="text-xs font-semibold underline">${isSel ? 'Selecionado' : 'Conferir'}</span>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full ${fatPaga ? 'bg-emerald-400/30 text-white' : 'bg-black/25 text-amber-200'}">
+                        ${cTxs.length === 0 ? 'Sem fatura' : (fatPaga ? '✓ Fatura Paga' : 'Fatura Pendente')}
+                      </span>
                     </div>
 
                     ${lim > 0 ? `
@@ -1044,10 +1072,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
               <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Conferir Fatura — ${selectedCard.label}</h3>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Fatura — ${selectedCard.label}</h3>
                   <p class="text-xs text-slate-500">Fechamento dia ${selectedCard.closingDay} • Vencimento dia ${selectedCard.dueDay} • Mês: ${monthFilter || 'Todos'}</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${cardTxs.length > 0 ? `
+                    <button onclick="payCardInvoice('${selectedCard.label.replace(/'/g, "\\'")}', '${monthFilter}', ${!allCardPaid})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                      allCardPaid
+                        ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    }">
+                      ${allCardPaid ? 'Reabrir Fatura (Pendente)' : '✓ Marcar Fatura como Paga'}
+                    </button>
+                  ` : ''}
                   <label class="text-xs font-semibold text-slate-500">Real (R$):</label>
                   <input type="number" step="any" value="${realVal.toFixed(2)}" onchange="setBankInvoiceReal(this.value)" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-xs font-bold" />
                 </div>
@@ -1110,7 +1147,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-5 tab-fade">
-          <!-- CAMPO DEDICADO: VERIFICAR TODAS AS RECEITAS -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/40 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1133,12 +1169,11 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
           </div>
 
-          <!-- EXTRATO GERAL -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Extrato Completo</h3>
-                <p class="text-xs text-slate-500">${allTxs.length} registro(s) • Clique em ✓ Pago / Pendente para marcar</p>
+                <p class="text-xs text-slate-500">${allTxs.length} registro(s) • Cartões ficam pagos ao pagar a fatura; Pix/Débito via check</p>
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="toggleOnlyPixFilter()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${
@@ -1191,7 +1226,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais (${mesRef || 'Mês'})</h3>
-                <p class="text-[11px] text-slate-500">Marque o check de pago no mês para acompanhar o que já saiu</p>
+                <p class="text-[11px] text-slate-500">Fixos em Débito/Pix podem ser marcados como pagos; cartões seguem a fatura</p>
               </div>
               <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Despesa Fixa</button>
             </div>
@@ -1199,17 +1234,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
               ${appState.recurring.length === 0 ? `<p class="p-6 text-center text-xs text-slate-400">Nenhuma despesa fixa cadastrada.</p>` : appState.recurring.map((r, idx) => {
                 const chaveFix = `${r.descricao}|${r.meio}`;
                 const estaPago = Boolean(paidMap[chaveFix]);
-                const ehPix = Boolean(r.is_pix) || `${r.meio} ${r.descricao}`.toLowerCase().includes('pix');
+                const podeMarcar = isDebitOrPixSource(r.meio);
+                const ehPix = `${r.meio} ${r.descricao}`.toLowerCase().includes('pix');
                 return `
                   <div class="flex items-center justify-between gap-2 px-4 py-3">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <button onclick="toggleFixedPaid('${mesRef}', '${encodeURIComponent(chaveFix)}', ${!estaPago})" class="px-2 py-1 rounded-lg text-[10px] font-bold border shrink-0 ${
-                        estaPago
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-orange-50 text-orange-700 border-orange-200'
-                      }">
-                        ${estaPago ? '✓ Pago' : 'Pendente'}
-                      </button>
+                      ${podeMarcar
+                        ? `<button onclick="toggleFixedPaid('${mesRef}', '${encodeURIComponent(chaveFix)}', ${!estaPago})" class="px-2 py-1 rounded-lg text-[10px] font-bold border shrink-0 ${
+                            estaPago
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-orange-50 text-orange-700 border-orange-200'
+                          }">${estaPago ? '✓ Pago' : 'Pendente'}</button>`
+                        : `<span class="px-2 py-1 rounded-lg text-[10px] font-bold border shrink-0 bg-amber-50 text-amber-800 border-amber-200">Fatura</span>`
+                      }
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
                           <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
@@ -1280,21 +1317,61 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       el.classList.remove('flex');
     }
 
+    function togglePaidDateInput() {
+      const isPaid = document.getElementById('tx-paid').checked;
+      const wrap = document.getElementById('tx-paid-date-wrap');
+      const dtInput = document.getElementById('tx-paid-date');
+      if (isPaid) {
+        wrap.classList.remove('hidden');
+        if (!dtInput.value) dtInput.value = document.getElementById('tx-date').value || new Date().toISOString().slice(0, 10);
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function syncPaymentStatusUI() {
+      const txType = document.getElementById('tx-type').value;
+      const srcVal = document.getElementById('tx-source').value;
+      const boxDebitPix = document.getElementById('tx-debit-pix-payment-box');
+      const noticeCard = document.getElementById('tx-card-payment-notice');
+      const paidChk = document.getElementById('tx-paid');
+
+      if (txType !== 'expense') {
+        boxDebitPix.classList.add('hidden');
+        noticeCard.classList.add('hidden');
+        return;
+      }
+
+      if (isDebitOrPixSource(srcVal)) {
+        boxDebitPix.classList.remove('hidden');
+        noticeCard.classList.add('hidden');
+        togglePaidDateInput();
+      } else {
+        // Cartão de crédito: fica pendente até a fatura ser paga
+        boxDebitPix.classList.add('hidden');
+        noticeCard.classList.remove('hidden');
+        paidChk.checked = false;
+        document.getElementById('tx-paid-date-wrap').classList.add('hidden');
+      }
+    }
+
     function openTransactionModal(defaultType = 'expense') {
       document.getElementById('form-transaction').reset();
       setTxType(defaultType);
-      document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+      const hojeIso = new Date().toISOString().slice(0, 10);
+      document.getElementById('tx-date').value = hojeIso;
+      document.getElementById('tx-paid-date').value = hojeIso;
       const srcSel = document.getElementById('tx-source');
       const opts = appState.cards.map(c => `<option value="${c.label}">${c.label}</option>`);
       if (!opts.some(o => o.toLowerCase().includes('pix'))) {
         opts.unshift(`<option value="Pix">Pix</option>`);
       }
       srcSel.innerHTML = opts.join('');
-      document.getElementById('tx-paid').checked = true;
-      document.getElementById('tx-is-pix').checked = false;
+      document.getElementById('tx-paid').checked = false;
       if (appState.activeTab === 'recurring') {
         document.getElementById('tx-fixed').checked = true;
       }
+      syncPaymentStatusUI();
       openModal('modal-transaction');
     }
 
@@ -1322,6 +1399,31 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         srcWrap.classList.add('hidden');
         instWrap.classList.add('hidden');
       }
+      syncPaymentStatusUI();
+    }
+
+    function toggleEditPaidDateInput() {
+      const paid = document.getElementById('edit-tx-paid').checked;
+      const wrap = document.getElementById('edit-tx-paid-date-wrap');
+      const dtInput = document.getElementById('edit-tx-paid-date');
+      if (paid) {
+        wrap.classList.remove('hidden');
+        if (!dtInput.value) dtInput.value = document.getElementById('edit-tx-date').value || '';
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function syncEditPaymentStatusUI() {
+      const txType = document.getElementById('edit-tx-type').value;
+      const srcVal = document.getElementById('edit-tx-source').value;
+      const box = document.getElementById('edit-tx-debit-pix-box');
+      if (txType === 'expense' && isDebitOrPixSource(srcVal)) {
+        box.classList.remove('hidden');
+        toggleEditPaidDateInput();
+      } else {
+        box.classList.add('hidden');
+      }
     }
 
     function openEditTransactionModal(txType, rowIndex) {
@@ -1333,8 +1435,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('edit-tx-amount').value = tx.amount;
       document.getElementById('edit-tx-date').value = tx.date;
       document.getElementById('edit-tx-desc').value = tx.desc;
-      document.getElementById('edit-tx-pix').checked = isPixTx(tx);
-      document.getElementById('edit-tx-paid').checked = isPaidTx(tx);
+      document.getElementById('edit-tx-paid').checked = Boolean(tx.isPaid);
+      document.getElementById('edit-tx-paid-date').value = tx.paidDate || tx.date;
 
       const catSel = document.getElementById('edit-tx-category');
       const srcSel = document.getElementById('edit-tx-source');
@@ -1359,6 +1461,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         incFields.classList.remove('hidden');
       }
 
+      syncEditPaymentStatusUI();
       openModal('modal-edit-tx');
     }
 
@@ -1378,6 +1481,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function handleSaveTransaction(e) {
       e.preventDefault();
+      const srcVal = document.getElementById('tx-source').value;
+      const ehCartao = !isDebitOrPixSource(srcVal);
+      const isPaid = ehCartao ? false : document.getElementById('tx-paid').checked;
       sendActionToStreamlit({
         action: 'add_transaction',
         tx_type: document.getElementById('tx-type').value,
@@ -1385,18 +1491,21 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         date: document.getElementById('tx-date').value,
         desc: document.getElementById('tx-desc').value.trim(),
         category: document.getElementById('tx-category').value,
-        source: document.getElementById('tx-source').value,
+        source: srcVal,
         division: document.getElementById('tx-division').value,
         paidBy: document.getElementById('tx-paidby').value,
         installments: parseInt(document.getElementById('tx-installments').value, 10) || 1,
-        isPix: document.getElementById('tx-is-pix').checked,
-        isPaid: document.getElementById('tx-paid').checked,
+        isPaid,
+        paidDate: isPaid ? document.getElementById('tx-paid-date').value : '',
         isFixed: document.getElementById('tx-fixed').checked
       });
     }
 
     function handleUpdateTransaction(e) {
       e.preventDefault();
+      const srcVal = document.getElementById('edit-tx-source').value;
+      const ehCartao = !isDebitOrPixSource(srcVal);
+      const isPaid = ehCartao ? false : document.getElementById('edit-tx-paid').checked;
       sendActionToStreamlit({
         action: 'edit_row',
         tx_type: document.getElementById('edit-tx-type').value,
@@ -1405,17 +1514,23 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         date: document.getElementById('edit-tx-date').value.trim(),
         desc: document.getElementById('edit-tx-desc').value.trim(),
         category: document.getElementById('edit-tx-category').value,
-        source: document.getElementById('edit-tx-source').value,
+        source: srcVal,
         division: document.getElementById('edit-tx-division').value,
         paidBy: document.getElementById('edit-tx-paidby').value,
         quemRecebeu: document.getElementById('edit-tx-quem').value,
-        isPix: document.getElementById('edit-tx-pix').checked,
-        isPaid: document.getElementById('edit-tx-paid').checked
+        isPaid,
+        paidDate: isPaid ? document.getElementById('edit-tx-paid-date').value.trim() : ''
       });
     }
 
     function togglePaidRow(rowIndex, paidVal) {
-      sendActionToStreamlit({ action: 'toggle_paid_row', rowIndex, isPaid: paidVal });
+      const hojeBr = new Date().toLocaleDateString('pt-BR');
+      sendActionToStreamlit({
+        action: 'toggle_paid_row',
+        rowIndex,
+        isPaid: paidVal,
+        paidDate: paidVal ? hojeBr : ''
+      });
     }
 
     function toggleFixedPaid(monthRef, encodedKey, paidVal) {

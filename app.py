@@ -51,7 +51,7 @@ CARTOES_INICIAIS = {
 COLUNAS_DESPESAS = [
     "Data Compra", "Data Referência", "Mês Referência", "Pagador", "Divisão",
     "Parte Natália", "Parte Karen", "Meio Pagamento", "Parcela", "Descrição",
-    "Categoria", "Valor", "Pix", "Pago no Mês",
+    "Categoria", "Valor", "Pago no Mês", "Data Pagamento",
 ]
 
 COLUNAS_RECEITAS = [
@@ -107,6 +107,23 @@ def normalizar_meio(meio: str) -> str:
     return re.sub(r"\s{2,}", " ", t)
 
 
+def eh_debito_ou_pix(meio: str) -> bool:
+    s = (meio or "").lower()
+    return ("pix" in s) or ("débito" in s) or ("debito" in s)
+
+
+def formatar_data_br(val: str, fallback: str = "") -> str:
+    s = (val or "").strip()
+    if not s:
+        return fallback
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(s, fmt).strftime("%d/%m/%Y")
+        except ValueError:
+            continue
+    return s
+
+
 def rotulo_cartao(c: dict) -> str:
     nome = normalizar_meio(str(c.get("nome", "")))
     tit = str(c.get("titular", "")).strip()
@@ -153,13 +170,13 @@ def gerar_parcelas_despesa(
     valor_total: float,
     parcelas: int,
     cartoes_dict: dict,
-    is_pix: bool = False,
-    is_paid: bool = True,
+    is_paid: bool = False,
+    paid_date: str = "",
 ):
     valor_parcela = round(valor_total / parcelas, 2)
     diff_centavos = round(valor_total - (valor_parcela * parcelas), 2)
     meio_limpo = normalizar_meio(meio)
-    eh_pix_final = bool(is_pix) or ("pix" in meio_limpo.lower()) or ("pix" in desc.lower())
+    eh_dp = eh_debito_ou_pix(meio_limpo)
 
     cartao_obj = None
     for c in cartoes_dict.values():
@@ -167,8 +184,7 @@ def gerar_parcelas_despesa(
             cartao_obj = c
             break
 
-    is_debito = "débito" in meio_limpo.lower() or "pix" in meio_limpo.lower()
-    if cartao_obj and not is_debito:
+    if cartao_obj and not eh_dp:
         meses_fatura = 1 if dt_compra.day >= int(cartao_obj.get("fechamento", 20)) else 0
         if cartao_obj.get("vence_mes_seguinte", False):
             meses_fatura += 1
@@ -179,12 +195,15 @@ def gerar_parcelas_despesa(
         data_base = dt_compra
         dia_alvo = dt_compra.day
 
+    data_pg_fmt = formatar_data_br(paid_date, dt_compra.strftime("%d/%m/%Y")) if (eh_dp and is_paid) else ""
+
     linhas = []
     for i in range(parcelas):
         ano_p, mes_p = avancar_meses(data_base.year, data_base.month, i)
         dt_ref = montar_data_segura(ano_p, mes_p, dia_alvo)
         val_atual = round(valor_parcela + diff_centavos, 2) if i == 0 else valor_parcela
         p_nat, p_kar = calcular_partes(val_atual, divisao)
+        pago_linha = "Sim" if (eh_dp and is_paid and i == 0) else "Não"
         linhas.append({
             "Data Compra": dt_compra.strftime("%d/%m/%Y"),
             "Data Referência": dt_ref.strftime("%d/%m/%Y"),
@@ -198,8 +217,8 @@ def gerar_parcelas_despesa(
             "Descrição": desc,
             "Categoria": cat,
             "Valor": val_atual,
-            "Pix": "Sim" if eh_pix_final else "Não",
-            "Pago no Mês": "Sim" if (bool(is_paid) and i == 0) else "Não",
+            "Pago no Mês": pago_linha,
+            "Data Pagamento": data_pg_fmt if pago_linha == "Sim" else "",
         })
     return linhas
 
@@ -235,8 +254,6 @@ def carregar_dados():
             if col in ("Parte Natália", "Parte Karen", "Valor"):
                 df_d[col] = 0.0
             elif col == "Pago no Mês":
-                df_d[col] = "Sim"
-            elif col == "Pix":
                 df_d[col] = "Não"
             else:
                 df_d[col] = ""
@@ -289,11 +306,12 @@ if cmd_raw:
             parcelas = max(1, int(evento.get("installments", 1)))
             dt = datetime.strptime(evento["date"], "%Y-%m-%d")
             is_fixed = bool(evento.get("isFixed", False))
-            is_pix = bool(evento.get("isPix", False))
-            is_paid = bool(evento.get("isPaid", True))
+            is_paid = bool(evento.get("isPaid", False))
+            paid_date = str(evento.get("paidDate", "")).strip()
 
             if evento["tx_type"] == "expense":
                 meio_n = normalizar_meio(evento["source"])
+                eh_dp = eh_debito_ou_pix(meio_n)
                 if is_fixed:
                     recorrentes.append({
                         "descricao": evento["desc"],
@@ -303,11 +321,10 @@ if cmd_raw:
                         "divisao": evento["division"],
                         "meio": meio_n,
                         "dia_mes": int(dt.day),
-                        "is_pix": is_pix or ("pix" in meio_n.lower()) or ("pix" in evento["desc"].lower()),
                         "ativo": True,
                     })
                     salvar_json(ARQUIVO_RECORRENTES, recorrentes)
-                    if is_paid:
+                    if eh_dp and is_paid:
                         mes_k = dt.strftime("%Y-%m")
                         pagos_mes.setdefault(mes_k, {})[f"{evento['desc']}|{meio_n}"] = True
                         salvar_json(ARQUIVO_PAGOS_MES, pagos_mes)
@@ -322,8 +339,8 @@ if cmd_raw:
                         valor_total=valor_total,
                         parcelas=parcelas,
                         cartoes_dict=cartoes,
-                        is_pix=is_pix,
                         is_paid=is_paid,
+                        paid_date=paid_date,
                     )
                     df_despesas = pd.concat([df_despesas, pd.DataFrame(novas_linhas)], ignore_index=True)
                     salvar_dados(df_despesas, df_receitas)
@@ -358,8 +375,6 @@ if cmd_raw:
             novo_val = round(float(evento.get("amount", 0) or 0), 2)
             nova_desc = str(evento.get("desc", "")).strip()
             nova_data_str = str(evento.get("date", "")).strip()
-            eh_pix_ed = bool(evento.get("isPix", False))
-            pago_ed = bool(evento.get("isPaid", True))
 
             try:
                 dt_ed = datetime.strptime(nova_data_str, "%d/%m/%Y")
@@ -383,6 +398,7 @@ if cmd_raw:
                 if 0 <= idx_ed < len(df_despesas):
                     div_ed = evento.get("division", "Proporcional (60/40)")
                     meio_ed = normalizar_meio(evento.get("source", ""))
+                    eh_dp = eh_debito_ou_pix(meio_ed)
                     p_nat, p_kar = calcular_partes(novo_val, div_ed)
                     df_despesas.loc[idx_ed, "Data Referência"] = data_fmt
                     df_despesas.loc[idx_ed, "Mês Referência"] = mes_fmt
@@ -394,21 +410,47 @@ if cmd_raw:
                     df_despesas.loc[idx_ed, "Descrição"] = nova_desc
                     df_despesas.loc[idx_ed, "Categoria"] = evento.get("category", "Outros")
                     df_despesas.loc[idx_ed, "Valor"] = novo_val
-                    df_despesas.loc[idx_ed, "Pix"] = "Sim" if (eh_pix_ed or "pix" in meio_ed.lower()) else "Não"
-                    df_despesas.loc[idx_ed, "Pago no Mês"] = "Sim" if pago_ed else "Não"
+
+                    if eh_dp:
+                        pago_ed = bool(evento.get("isPaid", False))
+                        df_despesas.loc[idx_ed, "Pago no Mês"] = "Sim" if pago_ed else "Não"
+                        df_despesas.loc[idx_ed, "Data Pagamento"] = formatar_data_br(evento.get("paidDate", ""), data_fmt) if pago_ed else ""
+                    else:
+                        # Cartão mantém o status atual da fatura (não marca pago manualmente por item)
+                        if str(df_despesas.loc[idx_ed, "Pago no Mês"]).strip().lower() != "sim":
+                            df_despesas.loc[idx_ed, "Pago no Mês"] = "Não"
+                            df_despesas.loc[idx_ed, "Data Pagamento"] = ""
+
                     salvar_dados(df_despesas, df_receitas)
                     mes_inicial = mes_fmt
 
         elif acao == "toggle_paid_row":
             idx_p = int(evento["rowIndex"])
-            if 0 <= idx_p < len(df_despesas):
-                df_despesas.loc[idx_p, "Pago no Mês"] = "Sim" if bool(evento.get("isPaid", True)) else "Não"
+            if 0 <= idx_p < len(df_despesas) and eh_debito_ou_pix(str(df_despesas.loc[idx_p, "Meio Pagamento"])):
+                pago_novo = bool(evento.get("isPaid", False))
+                df_despesas.loc[idx_p, "Pago no Mês"] = "Sim" if pago_novo else "Não"
+                df_despesas.loc[idx_p, "Data Pagamento"] = formatar_data_br(evento.get("paidDate", ""), datetime.today().strftime("%d/%m/%Y")) if pago_novo else ""
                 salvar_dados(df_despesas, df_receitas)
+
+        elif acao == "pay_card_invoice":
+            card_lbl = normalizar_meio(str(evento.get("cardLabel", "")))
+            mes_fat = str(evento.get("month", "")).strip()
+            pago_fat = bool(evento.get("isPaid", True))
+            if card_lbl and not df_despesas.empty:
+                mask = df_despesas["Meio Pagamento"] == card_lbl
+                if mes_fat:
+                    mask = mask & (df_despesas["Mês Referência"] == mes_fat)
+                if mask.any():
+                    hoje_str = datetime.today().strftime("%d/%m/%Y")
+                    df_despesas.loc[mask, "Pago no Mês"] = "Sim" if pago_fat else "Não"
+                    df_despesas.loc[mask, "Data Pagamento"] = hoje_str if pago_fat else ""
+                    salvar_dados(df_despesas, df_receitas)
 
         elif acao == "toggle_fixed_paid":
             m_ref = str(evento.get("month", "")).strip()
             f_key = str(evento.get("fixedKey", "")).strip()
-            if m_ref and f_key:
+            meio_f = f_key.split("|", 1)[1] if "|" in f_key else f_key
+            if m_ref and f_key and eh_debito_ou_pix(meio_f):
                 pagos_mes.setdefault(m_ref, {})[f_key] = bool(evento.get("isPaid", False))
                 salvar_json(ARQUIVO_PAGOS_MES, pagos_mes)
 
@@ -514,8 +556,8 @@ tx_payload = []
 for idx_row, row in df_despesas.iterrows():
     meio_v = str(row["Meio Pagamento"])
     desc_v = str(row["Descrição"])
-    pix_v = str(row.get("Pix", "Não")).strip().lower() in ("sim", "true", "1") or ("pix" in f"{meio_v} {desc_v}".lower())
-    paid_v = str(row.get("Pago no Mês", "Sim")).strip().lower() not in ("não", "nao", "false", "0")
+    paid_v = str(row.get("Pago no Mês", "Não")).strip().lower() in ("sim", "true", "1")
+    paid_dt_v = str(row.get("Data Pagamento", "")).strip() if paid_v else ""
     tx_payload.append({
         "rowIndex": int(idx_row),
         "type": "expense",
@@ -530,8 +572,8 @@ for idx_row, row in df_despesas.iterrows():
         "parteNatalia": float(row["Parte Natália"]),
         "parteKaren": float(row["Parte Karen"]),
         "parcela": str(row["Parcela"]),
-        "isPix": pix_v,
         "isPaid": paid_v,
+        "paidDate": paid_dt_v,
         "isFixed": False,
     })
 
@@ -553,8 +595,7 @@ for mes_ref in meses_ordenados:
         )
         if not ja_tem:
             p_nat, p_kar = calcular_partes(float(rec["valor"]), rec["divisao"])
-            pix_r = bool(rec.get("is_pix", False)) or ("pix" in f"{meio_r} {rec['descricao']}".lower())
-            paid_r = bool(paid_m_dict.get(chave_r, False))
+            paid_r = bool(paid_m_dict.get(chave_r, False)) if eh_debito_ou_pix(meio_r) else False
             tx_payload.append({
                 "type": "expense",
                 "amount": float(rec["valor"]),
@@ -568,8 +609,8 @@ for mes_ref in meses_ordenados:
                 "parteNatalia": p_nat,
                 "parteKaren": p_kar,
                 "parcela": "Recorrente",
-                "isPix": pix_r,
                 "isPaid": paid_r,
+                "paidDate": f"{int(rec.get('dia_mes', 10)):02d}/{num_m}/{ano_m}" if paid_r else "",
                 "isFixed": True,
             })
 
@@ -584,8 +625,8 @@ for idx_r_row, r_row in df_receitas.iterrows():
         "category": str(r_row["Origem"]),
         "source": "Receita",
         "quemRecebeu": str(r_row["Quem Recebeu"]),
-        "isPix": False,
         "isPaid": True,
+        "paidDate": "",
         "isFixed": False,
     })
 
@@ -612,8 +653,8 @@ for mes_ref in meses_ordenados:
                 "category": str(rf.get("origem", "Salário")),
                 "source": "Receita Fixa",
                 "quemRecebeu": str(rf["quem_recebeu"]),
-                "isPix": False,
                 "isPaid": True,
+                "paidDate": "",
                 "isFixed": True,
             })
 
