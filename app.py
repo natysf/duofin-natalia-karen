@@ -252,7 +252,6 @@ df_despesas, df_receitas = carregar_dados()
 aba_inicial = "dashboard"
 mes_inicial = "all"
 
-# Processa ações enviadas pela interface HTML (modal de transação, exclusão, metas)
 cmd_raw = st.query_params.get("duofin_cmd")
 if cmd_raw:
     try:
@@ -319,6 +318,47 @@ if cmd_raw:
                     salvar_dados(df_despesas, df_receitas)
                     mes_inicial = dt.strftime("%Y-%m")
 
+        elif acao == "edit_row":
+            idx_ed = int(evento["rowIndex"])
+            novo_val = round(float(evento.get("amount", 0) or 0), 2)
+            nova_desc = str(evento.get("desc", "")).strip()
+            nova_data_str = str(evento.get("date", "")).strip()
+
+            try:
+                dt_ed = datetime.strptime(nova_data_str, "%d/%m/%Y")
+            except ValueError:
+                dt_ed = datetime.strptime(nova_data_str, "%Y-%m-%d")
+
+            data_fmt = dt_ed.strftime("%d/%m/%Y")
+            mes_fmt = dt_ed.strftime("%Y-%m")
+
+            if evento.get("tx_type") == "income":
+                if 0 <= idx_ed < len(df_receitas):
+                    df_receitas.loc[idx_ed, "Data"] = data_fmt
+                    df_receitas.loc[idx_ed, "Mês Referência"] = mes_fmt
+                    df_receitas.loc[idx_ed, "Quem Recebeu"] = evento.get("quemRecebeu", "Conjunto")
+                    df_receitas.loc[idx_ed, "Origem"] = evento.get("category", "Outros")
+                    df_receitas.loc[idx_ed, "Descrição"] = nova_desc
+                    df_receitas.loc[idx_ed, "Valor"] = novo_val
+                    salvar_dados(df_despesas, df_receitas)
+                    mes_inicial = mes_fmt
+            else:
+                if 0 <= idx_ed < len(df_despesas):
+                    div_ed = evento.get("division", "Proporcional (60/40)")
+                    p_nat, p_kar = calcular_partes(novo_val, div_ed)
+                    df_despesas.loc[idx_ed, "Data Referência"] = data_fmt
+                    df_despesas.loc[idx_ed, "Mês Referência"] = mes_fmt
+                    df_despesas.loc[idx_ed, "Pagador"] = evento.get("paidBy", "Natália")
+                    df_despesas.loc[idx_ed, "Divisão"] = div_ed
+                    df_despesas.loc[idx_ed, "Parte Natália"] = p_nat
+                    df_despesas.loc[idx_ed, "Parte Karen"] = p_kar
+                    df_despesas.loc[idx_ed, "Meio Pagamento"] = normalizar_meio(evento.get("source", ""))
+                    df_despesas.loc[idx_ed, "Descrição"] = nova_desc
+                    df_despesas.loc[idx_ed, "Categoria"] = evento.get("category", "Outros")
+                    df_despesas.loc[idx_ed, "Valor"] = novo_val
+                    salvar_dados(df_despesas, df_receitas)
+                    mes_inicial = mes_fmt
+
         elif acao == "delete_row":
             idx_del = int(evento["rowIndex"])
             if evento.get("tx_type") == "income":
@@ -329,6 +369,48 @@ if cmd_raw:
                 if 0 <= idx_del < len(df_despesas):
                     df_despesas = df_despesas.drop(index=idx_del).reset_index(drop=True)
                     salvar_dados(df_despesas, df_receitas)
+
+        elif acao in ("add_card", "update_card"):
+            nome_c = str(evento.get("name", "")).strip()
+            tit_c = str(evento.get("holder", "Natália")).strip()
+            fech_c = max(1, min(31, int(evento.get("closingDay", 20))))
+            venc_c = max(1, min(31, int(evento.get("dueDay", 28))))
+            prox_c = bool(evento.get("nextMonth", False))
+            if nome_c:
+                if acao == "update_card" and evento.get("cardId") in cartoes:
+                    cid = evento["cardId"]
+                    antigo_rotulo = rotulo_cartao(cartoes[cid])
+                else:
+                    slug = re.sub(r"[^a-z0-9]+", "_", f"{nome_c}_{tit_c}".lower()).strip("_") or "cartao"
+                    cid = slug
+                    cont = 2
+                    while cid in cartoes:
+                        cid = f"{slug}_{cont}"
+                        cont += 1
+                    antigo_rotulo = None
+
+                novo_dict = {
+                    "nome": nome_c,
+                    "titular": tit_c,
+                    "fechamento": fech_c,
+                    "vencimento": venc_c,
+                    "vence_mes_seguinte": prox_c,
+                }
+                cartoes[cid] = novo_dict
+                novo_rotulo = rotulo_cartao(novo_dict)
+                salvar_json(ARQUIVO_CARTOES, cartoes)
+
+                if antigo_rotulo and antigo_rotulo != novo_rotulo and not df_despesas.empty:
+                    mask = df_despesas["Meio Pagamento"] == antigo_rotulo
+                    if mask.any():
+                        df_despesas.loc[mask, "Meio Pagamento"] = novo_rotulo
+                        salvar_dados(df_despesas, df_receitas)
+
+        elif acao == "delete_card":
+            cid_del = evento.get("cardId")
+            if cid_del in cartoes:
+                cartoes.pop(cid_del)
+                salvar_json(ARQUIVO_CARTOES, cartoes)
 
         elif acao == "delete_fixed_income":
             idx_fi = int(evento["idx"])
@@ -345,9 +427,9 @@ if cmd_raw:
         elif acao == "create_goal":
             if evento.get("name"):
                 metas.append({
-                    "nome": evento["name"],
-                    "alvo": float(evento["target"]),
-                    "guardado": float(evento["current"]),
+                    "nome": str(evento["name"]).strip(),
+                    "alvo": max(0.01, float(evento.get("target", 0) or 0)),
+                    "guardado": max(0.0, float(evento.get("current", 0) or 0)),
                 })
                 salvar_json(ARQUIVO_METAS, metas)
 
@@ -359,14 +441,12 @@ if cmd_raw:
                 salvar_json(ARQUIVO_METAS, metas)
 
     except Exception as exc:
-        st.error(f"Erro ao processar lançamento: {exc}")
+        st.error(f"Erro ao processar ação: {exc}")
     finally:
         st.query_params.clear()
         st.rerun()
 
-# Monta janela de meses (passados, atual e próximos 12 meses para projeção)
 hoje_dt = datetime.today()
-hoje_mes = hoje_dt.strftime("%Y-%m")
 meses_futuros = {f"{a:04d}-{m:02d}" for a, m in (avancar_meses(hoje_dt.year, hoje_dt.month, i) for i in range(0, 12))}
 meses_set = (
     set(df_despesas["Mês Referência"].dropna().astype(str))
@@ -394,7 +474,6 @@ for idx_row, row in df_despesas.iterrows():
         "isFixed": False,
     })
 
-# Projeta despesas fixas em todos os meses (sem duplicar se já lançadas manualmente)
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
     for rec in recorrentes:
@@ -441,7 +520,6 @@ for idx_r_row, r_row in df_receitas.iterrows():
         "isFixed": False,
     })
 
-# Projeta receitas fixas (salários) em todos os meses
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
     for rf in receitas_fixas:
@@ -480,6 +558,7 @@ for chave_c, c_dados in cartoes.items():
         "label": rotulo_cartao(c_dados),
         "closingDay": c_dados.get("fechamento", 20),
         "dueDay": c_dados.get("vencimento", 28),
+        "nextMonth": bool(c_dados.get("vence_mes_seguinte", False)),
         "gradient": grad,
         "network": net,
     })
@@ -501,80 +580,3 @@ payload = {
 
 html_renderizado = DUOFIN_HTML_TEMPLATE.replace("__INITIAL_DATA_JSON__", json.dumps(payload, ensure_ascii=False))
 components.html(html_renderizado, height=760, scrolling=False)
-
-with st.expander("Lançamento Rápido e Diagnóstico de Salvamento", expanded=False):
-    st.caption(
-        f"Armazenamento ativo: {'Google Sheets' if google_sheets_disponivel() else 'Excel local (' + ARQUIVO_EXCEL + ')'} "
-        f"| Despesas: {len(df_despesas)} | Receitas: {len(df_receitas)}"
-    )
-    with st.form("form_rapido_duofin", clear_on_submit=True):
-        tipo_r = st.selectbox("Tipo", ["Despesa", "Receita"])
-        valor_r = st.number_input("Valor (R$)", min_value=0.01, step=1.0, format="%.2f")
-        desc_r = st.text_input("Descrição")
-        data_r = st.date_input("Data", value=datetime.today())
-        cat_r = st.selectbox("Categoria / Origem", CATEGORIAS_PADRAO + ENTRADAS_PADRAO)
-        meio_r = st.selectbox("Meio de Pagamento", [rotulo_cartao(c) for c in cartoes.values()])
-        pag_r = st.selectbox("Pagador / Quem Recebeu", ["Natália", "Karen", "Casal"])
-        div_r = st.selectbox("Divisão", ["Proporcional (60/40)", "Igual (50/50)", "Individual - Natália", "Individual - Karen"])
-        parc_r = st.number_input("Parcelas", min_value=1, max_value=60, value=1)
-        fixo_r = st.checkbox("Fixo mensal")
-        enviado_r = st.form_submit_button("Salvar agora")
-
-    if enviado_r and desc_r.strip() and valor_r > 0:
-        dt_obj = datetime.combine(data_r, datetime.min.time())
-        try:
-            if tipo_r == "Despesa":
-                if fixo_r:
-                    recorrentes.append({
-                        "descricao": desc_r.strip(),
-                        "categoria": cat_r,
-                        "valor": float(valor_r),
-                        "pagador": pag_r,
-                        "divisao": div_r,
-                        "meio": normalizar_meio(meio_r),
-                        "dia_mes": int(dt_obj.day),
-                        "ativo": True,
-                    })
-                    salvar_json(ARQUIVO_RECORRENTES, recorrentes)
-                else:
-                    linhas_n = gerar_parcelas_despesa(
-                        dt_compra=dt_obj,
-                        desc=desc_r.strip(),
-                        cat=cat_r,
-                        pagador=pag_r,
-                        divisao=div_r,
-                        meio=meio_r,
-                        valor_total=float(valor_r),
-                        parcelas=int(parc_r),
-                        cartoes_dict=cartoes,
-                    )
-                    df_despesas = pd.concat([df_despesas, pd.DataFrame(linhas_n)], ignore_index=True)
-                    salvar_dados(df_despesas, df_receitas)
-            else:
-                quem_r = "Conjunto" if pag_r == "Casal" else pag_r
-                if fixo_r:
-                    receitas_fixas.append({
-                        "descricao": desc_r.strip(),
-                        "origem": cat_r,
-                        "quem_recebeu": quem_r,
-                        "valor": float(valor_r),
-                        "dia_mes": int(dt_obj.day),
-                        "ativo": True,
-                    })
-                    salvar_json(ARQUIVO_RECEITAS_FIXAS, receitas_fixas)
-                else:
-                    nova_rec = pd.DataFrame([{
-                        "Data": dt_obj.strftime("%d/%m/%Y"),
-                        "Mês Referência": dt_obj.strftime("%Y-%m"),
-                        "Quem Recebeu": quem_r,
-                        "Origem": cat_r,
-                        "Descrição": desc_r.strip(),
-                        "Valor": round(float(valor_r), 2),
-                    }])
-                    df_receitas = pd.concat([df_receitas, nova_rec], ignore_index=True)
-                    salvar_dados(df_despesas, df_receitas)
-
-            st.success("Salvo com sucesso! Atualizando...")
-            st.rerun()
-        except Exception as err:
-            st.error(f"Falha ao salvar: {err}")
