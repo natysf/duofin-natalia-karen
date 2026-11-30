@@ -501,3 +501,80 @@ payload = {
 
 html_renderizado = DUOFIN_HTML_TEMPLATE.replace("__INITIAL_DATA_JSON__", json.dumps(payload, ensure_ascii=False))
 components.html(html_renderizado, height=760, scrolling=False)
+
+with st.expander("Lançamento Rápido e Diagnóstico de Salvamento", expanded=False):
+    st.caption(
+        f"Armazenamento ativo: {'Google Sheets' if google_sheets_disponivel() else 'Excel local (' + ARQUIVO_EXCEL + ')'} "
+        f"| Despesas: {len(df_despesas)} | Receitas: {len(df_receitas)}"
+    )
+    with st.form("form_rapido_duofin", clear_on_submit=True):
+        tipo_r = st.selectbox("Tipo", ["Despesa", "Receita"])
+        valor_r = st.number_input("Valor (R$)", min_value=0.01, step=1.0, format="%.2f")
+        desc_r = st.text_input("Descrição")
+        data_r = st.date_input("Data", value=datetime.today())
+        cat_r = st.selectbox("Categoria / Origem", CATEGORIAS_PADRAO + ENTRADAS_PADRAO)
+        meio_r = st.selectbox("Meio de Pagamento", [rotulo_cartao(c) for c in cartoes.values()])
+        pag_r = st.selectbox("Pagador / Quem Recebeu", ["Natália", "Karen", "Casal"])
+        div_r = st.selectbox("Divisão", ["Proporcional (60/40)", "Igual (50/50)", "Individual - Natália", "Individual - Karen"])
+        parc_r = st.number_input("Parcelas", min_value=1, max_value=60, value=1)
+        fixo_r = st.checkbox("Fixo mensal")
+        enviado_r = st.form_submit_button("Salvar agora")
+
+    if enviado_r and desc_r.strip() and valor_r > 0:
+        dt_obj = datetime.combine(data_r, datetime.min.time())
+        try:
+            if tipo_r == "Despesa":
+                if fixo_r:
+                    recorrentes.append({
+                        "descricao": desc_r.strip(),
+                        "categoria": cat_r,
+                        "valor": float(valor_r),
+                        "pagador": pag_r,
+                        "divisao": div_r,
+                        "meio": normalizar_meio(meio_r),
+                        "dia_mes": int(dt_obj.day),
+                        "ativo": True,
+                    })
+                    salvar_json(ARQUIVO_RECORRENTES, recorrentes)
+                else:
+                    linhas_n = gerar_parcelas_despesa(
+                        dt_compra=dt_obj,
+                        desc=desc_r.strip(),
+                        cat=cat_r,
+                        pagador=pag_r,
+                        divisao=div_r,
+                        meio=meio_r,
+                        valor_total=float(valor_r),
+                        parcelas=int(parc_r),
+                        cartoes_dict=cartoes,
+                    )
+                    df_despesas = pd.concat([df_despesas, pd.DataFrame(linhas_n)], ignore_index=True)
+                    salvar_dados(df_despesas, df_receitas)
+            else:
+                quem_r = "Conjunto" if pag_r == "Casal" else pag_r
+                if fixo_r:
+                    receitas_fixas.append({
+                        "descricao": desc_r.strip(),
+                        "origem": cat_r,
+                        "quem_recebeu": quem_r,
+                        "valor": float(valor_r),
+                        "dia_mes": int(dt_obj.day),
+                        "ativo": True,
+                    })
+                    salvar_json(ARQUIVO_RECEITAS_FIXAS, receitas_fixas)
+                else:
+                    nova_rec = pd.DataFrame([{
+                        "Data": dt_obj.strftime("%d/%m/%Y"),
+                        "Mês Referência": dt_obj.strftime("%Y-%m"),
+                        "Quem Recebeu": quem_r,
+                        "Origem": cat_r,
+                        "Descrição": desc_r.strip(),
+                        "Valor": round(float(valor_r), 2),
+                    }])
+                    df_receitas = pd.concat([df_receitas, nova_rec], ignore_index=True)
+                    salvar_dados(df_despesas, df_receitas)
+
+            st.success("Salvo com sucesso! Atualizando...")
+            st.rerun()
+        except Exception as err:
+            st.error(f"Falha ao salvar: {err}")

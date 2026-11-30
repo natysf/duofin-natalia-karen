@@ -68,7 +68,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- TOP HEADER RESPONSIVO -->
   <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <!-- Linha 1: Avatar + Título + Botão Lançar (no mobile fica na mesma linha) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div id="couple-avatar-slot" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-indigo-500/40 shrink-0 shadow-sm"></div>
@@ -92,7 +91,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Linha 2 (mobile) / Direita (desktop): Filtros compactos -->
       <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
         <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
@@ -263,7 +261,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script>
     const INITIAL_DATA = __INITIAL_DATA_JSON__;
 
-    // Ajusta automaticamente a altura do iframe pai no Streamlit para caber exatamente na tela do celular/PC
     function syncIframeHeight() {
       try {
         const parentWin = window.parent;
@@ -961,20 +958,17 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    // Envia a ação gravando na query string da janela pai do Streamlit (funciona 100% no PC e no 4G/5G)
     function sendActionToStreamlit(payload) {
       openModal('saving-overlay');
       payload.tab = appState.activeTab;
       payload.nonce = Date.now();
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       try {
-        const parentUrl = new URL(window.parent.location.href);
-        parentUrl.searchParams.set('duofin_cmd', encoded);
-        window.parent.location.href = parentUrl.toString();
+        const topLoc = window.top.location;
+        window.top.location.assign(`${topLoc.origin}${topLoc.pathname}?duofin_cmd=${encodeURIComponent(encoded)}`);
       } catch (e) {
-        const curUrl = new URL(window.location.href);
-        curUrl.searchParams.set('duofin_cmd', encoded);
-        window.location.href = curUrl.toString();
+        const curLoc = window.location;
+        window.location.assign(`${curLoc.origin}${curLoc.pathname}?duofin_cmd=${encodeURIComponent(encoded)}`);
       }
     }
 
