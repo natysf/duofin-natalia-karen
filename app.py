@@ -41,7 +41,7 @@ CARTOES_INICIAIS = {
     "nubank_natalia": {"nome": "Nubank", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "latam_natalia": {"nome": "Latam", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "mercado_pago_natalia": {"nome": "Mercado Pago", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
+    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "limite": 0.0, "fechamento": 19, "vencimento": 3, "vence_mes_seguinte": True},
     "debito_pix_natalia": {"nome": "Débito| Pix", "titular": "Natália", "limite": 0.0, "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
     "pao_de_acucar_karen": {"nome": "Pão de Açucar", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "carrefour_karen": {"nome": "Carrefour", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
@@ -160,6 +160,21 @@ def calcular_partes(valor: float, divisao: str):
     return 0.0, round(valor, 2)
 
 
+def calcular_data_referencia_cartao(dt_compra: datetime, parcela_idx: int, cartao_obj: dict) -> datetime:
+    fechamento = int(cartao_obj.get("fechamento", 20))
+    vencimento = int(cartao_obj.get("vencimento", 28))
+    vence_prox = bool(cartao_obj.get("vence_mes_seguinte", False))
+
+    # Se comprou no dia do fechamento ou depois, entra no fechamento do mês seguinte
+    meses_ate_fechamento = 1 if dt_compra.day >= fechamento else 0
+
+    # Se a fatura vence no mês seguinte ao fechamento, soma +1 mês
+    meses_fatura = meses_ate_fechamento + (1 if vence_prox else 0)
+
+    ano_i, mes_i = avancar_meses(dt_compra.year, dt_compra.month, meses_fatura + parcela_idx)
+    return montar_data_segura(ano_i, mes_i, vencimento)
+
+
 def gerar_parcelas_despesa(
     dt_compra: datetime,
     desc: str,
@@ -184,23 +199,16 @@ def gerar_parcelas_despesa(
             cartao_obj = c
             break
 
-    if cartao_obj and not eh_dp:
-        meses_fatura = 1 if dt_compra.day >= int(cartao_obj.get("fechamento", 20)) else 0
-        if cartao_obj.get("vence_mes_seguinte", False):
-            meses_fatura += 1
-        ano_i, mes_i = avancar_meses(dt_compra.year, dt_compra.month, meses_fatura)
-        dia_alvo = int(cartao_obj.get("vencimento", 28))
-        data_base = montar_data_segura(ano_i, mes_i, dia_alvo)
-    else:
-        data_base = dt_compra
-        dia_alvo = dt_compra.day
-
     data_pg_fmt = formatar_data_br(paid_date, dt_compra.strftime("%d/%m/%Y")) if (eh_dp and is_paid) else ""
 
     linhas = []
     for i in range(parcelas):
-        ano_p, mes_p = avancar_meses(data_base.year, data_base.month, i)
-        dt_ref = montar_data_segura(ano_p, mes_p, dia_alvo)
+        if cartao_obj and not eh_dp:
+            dt_ref = calcular_data_referencia_cartao(dt_compra, i, cartao_obj)
+        else:
+            ano_p, mes_p = avancar_meses(dt_compra.year, dt_compra.month, i)
+            dt_ref = montar_data_segura(ano_p, mes_p, dt_compra.day)
+
         val_atual = round(valor_parcela + diff_centavos, 2) if i == 0 else valor_parcela
         p_nat, p_kar = calcular_partes(val_atual, divisao)
         pago_linha = "Sim" if (eh_dp and is_paid and i == 0) else "Não"
@@ -416,7 +424,6 @@ if cmd_raw:
                         df_despesas.loc[idx_ed, "Pago no Mês"] = "Sim" if pago_ed else "Não"
                         df_despesas.loc[idx_ed, "Data Pagamento"] = formatar_data_br(evento.get("paidDate", ""), data_fmt) if pago_ed else ""
                     else:
-                        # Cartão mantém o status atual da fatura (não marca pago manualmente por item)
                         if str(df_despesas.loc[idx_ed, "Pago no Mês"]).strip().lower() != "sim":
                             df_despesas.loc[idx_ed, "Pago no Mês"] = "Não"
                             df_despesas.loc[idx_ed, "Data Pagamento"] = ""
@@ -497,10 +504,25 @@ if cmd_raw:
                 novo_rotulo = rotulo_cartao(novo_dict)
                 salvar_json(ARQUIVO_CARTOES, cartoes)
 
-                if antigo_rotulo and antigo_rotulo != novo_rotulo and not df_despesas.empty:
-                    mask = df_despesas["Meio Pagamento"] == antigo_rotulo
+                # Atualiza o rótulo e recalcula automaticamente Data Referência e Mês Referência das compras do cartão
+                if not df_despesas.empty and not eh_debito_ou_pix(novo_rotulo):
+                    rotulos_alvo = {novo_rotulo}
+                    if antigo_rotulo:
+                        rotulos_alvo.add(antigo_rotulo)
+                    mask = df_despesas["Meio Pagamento"].isin(rotulos_alvo)
                     if mask.any():
-                        df_despesas.loc[mask, "Meio Pagamento"] = novo_rotulo
+                        for idx_m in df_despesas[mask].index:
+                            df_despesas.loc[idx_m, "Meio Pagamento"] = novo_rotulo
+                            dt_c_str = str(df_despesas.loc[idx_m, "Data Compra"]).strip()
+                            parc_str = str(df_despesas.loc[idx_m, "Parcela"]).strip()
+                            try:
+                                dt_c = datetime.strptime(dt_c_str, "%d/%m/%Y")
+                                p_num = int(parc_str.split("/")[0]) - 1 if "/" in parc_str else 0
+                                dt_nova_ref = calcular_data_referencia_cartao(dt_c, max(0, p_num), novo_dict)
+                                df_despesas.loc[idx_m, "Data Referência"] = dt_nova_ref.strftime("%d/%m/%Y")
+                                df_despesas.loc[idx_m, "Mês Referência"] = dt_nova_ref.strftime("%Y-%m")
+                            except Exception:
+                                pass
                         salvar_dados(df_despesas, df_receitas)
 
         elif acao == "delete_card":
