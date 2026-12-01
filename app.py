@@ -165,10 +165,7 @@ def calcular_data_referencia_cartao(dt_compra: datetime, parcela_idx: int, carta
     vencimento = int(cartao_obj.get("vencimento", 28))
     vence_prox = bool(cartao_obj.get("vence_mes_seguinte", False))
 
-    # Se comprou no dia do fechamento ou depois, entra no fechamento do mês seguinte
     meses_ate_fechamento = 1 if dt_compra.day >= fechamento else 0
-
-    # Se a fatura vence no mês seguinte ao fechamento, soma +1 mês
     meses_fatura = meses_ate_fechamento + (1 if vence_prox else 0)
 
     ano_i, mes_i = avancar_meses(dt_compra.year, dt_compra.month, meses_fatura + parcela_idx)
@@ -504,7 +501,6 @@ if cmd_raw:
                 novo_rotulo = rotulo_cartao(novo_dict)
                 salvar_json(ARQUIVO_CARTOES, cartoes)
 
-                # Atualiza o rótulo e recalcula automaticamente Data Referência e Mês Referência das compras do cartão
                 if not df_despesas.empty and not eh_debito_ou_pix(novo_rotulo):
                     rotulos_alvo = {novo_rotulo}
                     if antigo_rotulo:

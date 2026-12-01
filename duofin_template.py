@@ -201,7 +201,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- REGRA: CARTÃO FICA PENDENTE ATÉ PAGAR FATURA; DÉBITO/PIX PERMITE INFORMAR PAGO E DATA -->
         <div id="tx-debit-pix-payment-box" class="hidden space-y-2 p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-900/40">
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="tx-paid" onchange="togglePaidDateInput()" class="w-4 h-4 rounded text-emerald-600" />
@@ -752,13 +751,28 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const balNat = recNat - despNat;
       const balKar = recKar - despKar;
 
-      const paidKar = expenses.filter(e => e.pagador === 'Karen').reduce((s, e) => s + e.amount, 0);
-      const saldoKar = paidKar - despKar;
+      // Só entram no acerto gastos compartilhados (60/40 ou 50/50) pagos individualmente por Natália ou Karen
+      const sharedExpenses = expenses.filter(e => {
+        const div = (e.divisao || '').toLowerCase();
+        const isShared = div.includes('60/40') || div.includes('50/50') || div.includes('proporcional') || div.includes('igual');
+        return isShared && (e.pagador === 'Natália' || e.pagador === 'Karen');
+      });
+
+      const natPaidForKar = sharedExpenses
+        .filter(e => e.pagador === 'Natália')
+        .reduce((s, e) => s + (e.parteKaren || 0), 0);
+
+      const karPaidForNat = sharedExpenses
+        .filter(e => e.pagador === 'Karen')
+        .reduce((s, e) => s + (e.parteNatalia || 0), 0);
+
+      const netSettlement = Number((karPaidForNat - natPaidForKar).toFixed(2));
+
       let acertoHtml = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Tudo empatado (R$ 0,00) neste período!</span>`;
-      if (saldoKar > 0.01) {
-        acertoHtml = `<strong>Natália</strong> deve <strong class="text-purple-600 dark:text-purple-400">${formatBRL(saldoKar)}</strong> para <strong>Karen</strong>`;
-      } else if (saldoKar < -0.01) {
-        acertoHtml = `<strong>Karen</strong> deve <strong class="text-pink-600 dark:text-pink-400">${formatBRL(Math.abs(saldoKar))}</strong> para <strong>Natália</strong>`;
+      if (netSettlement > 0.01) {
+        acertoHtml = `<strong>Karen</strong> deve <strong class="text-pink-600 dark:text-pink-400">${formatBRL(netSettlement)}</strong> para <strong>Natália</strong>`;
+      } else if (netSettlement < -0.01) {
+        acertoHtml = `<strong>Natália</strong> deve <strong class="text-purple-600 dark:text-purple-400">${formatBRL(Math.abs(netSettlement))}</strong> para <strong>Karen</strong>`;
       }
 
       const recentTxs = [...txs].slice(-8).reverse();
@@ -1347,7 +1361,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         noticeCard.classList.add('hidden');
         togglePaidDateInput();
       } else {
-        // Cartão de crédito: fica pendente até a fatura ser paga
         boxDebitPix.classList.add('hidden');
         noticeCard.classList.remove('hidden');
         paidChk.checked = false;
