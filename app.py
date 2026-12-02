@@ -41,7 +41,7 @@ CARTOES_INICIAIS = {
     "nubank_natalia": {"nome": "Nubank", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "latam_natalia": {"nome": "Latam", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "mercado_pago_natalia": {"nome": "Mercado Pago", "titular": "Natália", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
-    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "limite": 0.0, "fechamento": 19, "vencimento": 3, "vence_mes_seguinte": True},
+    "sicredi_natalia": {"nome": "Sicredi", "titular": "Natália", "limite": 5000.0, "fechamento": 19, "vencimento": 3, "vence_mes_seguinte": True},
     "debito_pix_natalia": {"nome": "Débito| Pix", "titular": "Natália", "limite": 0.0, "fechamento": 31, "vencimento": 1, "vence_mes_seguinte": False},
     "pao_de_acucar_karen": {"nome": "Pão de Açucar", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
     "carrefour_karen": {"nome": "Carrefour", "titular": "Karen", "limite": 0.0, "fechamento": 20, "vencimento": 28, "vence_mes_seguinte": False},
@@ -97,6 +97,23 @@ def carregar_foto_casal_b64():
             with open(nome_arq, "rb") as f:
                 return base64.b64encode(f.read()).decode("utf-8")
     return None
+
+
+def normalizar_mes_ref(val: str) -> str:
+    """Converte '2027-1' ou '01/2027' ou '2027-01-01' para '2027-01'."""
+    s = str(val or "").strip()
+    if not s or s.lower() == "nan":
+        return ""
+    m = re.match(r"^(\d{4})-(\d{1,2})(?:-\d{1,2})?$", s)
+    if m:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}"
+    m_br = re.match(r"^(\d{1,2})/(\d{4})$", s)
+    if m_br:
+        return f"{int(m_br.group(2)):04d}-{int(m_br.group(1)):02d}"
+    m_dt = re.match(r"^\d{1,2}/(\d{1,2})/(\d{4})$", s)
+    if m_dt:
+        return f"{int(m_dt.group(2)):04d}-{int(m_dt.group(1)):02d}"
+    return s
 
 
 def normalizar_meio(meio: str) -> str:
@@ -268,6 +285,9 @@ def carregar_dados():
             df_r[col] = 0.0 if col == "Valor" else ""
 
     df_d["Meio Pagamento"] = df_d["Meio Pagamento"].apply(normalizar_meio)
+    df_d["Mês Referência"] = df_d["Mês Referência"].apply(normalizar_mes_ref)
+    df_r["Mês Referência"] = df_r["Mês Referência"].apply(normalizar_mes_ref)
+
     for c in ("Parte Natália", "Parte Karen", "Valor"):
         df_d[c] = pd.to_numeric(df_d[c], errors="coerce").fillna(0.0)
     df_r["Valor"] = pd.to_numeric(df_r["Valor"], errors="coerce").fillna(0.0)
@@ -282,11 +302,14 @@ def salvar_dados(df_d, df_r):
             pass
     df_d_limpo = df_d.copy()
     df_d_limpo["Meio Pagamento"] = df_d_limpo["Meio Pagamento"].apply(normalizar_meio)
+    df_d_limpo["Mês Referência"] = df_d_limpo["Mês Referência"].apply(normalizar_mes_ref)
+    df_r_limpo = df_r.copy()
+    df_r_limpo["Mês Referência"] = df_r_limpo["Mês Referência"].apply(normalizar_mes_ref)
     if google_sheets_disponivel():
-        salvar_dados_sheets(df_d_limpo, df_r, COLUNAS_DESPESAS, COLUNAS_RECEITAS)
+        salvar_dados_sheets(df_d_limpo, df_r_limpo, COLUNAS_DESPESAS, COLUNAS_RECEITAS)
     with pd.ExcelWriter(ARQUIVO_EXCEL, engine="openpyxl") as writer:
         df_d_limpo[COLUNAS_DESPESAS].to_excel(writer, sheet_name="Despesas", index=False)
-        df_r[COLUNAS_RECEITAS].to_excel(writer, sheet_name="Receitas", index=False)
+        df_r_limpo[COLUNAS_RECEITAS].to_excel(writer, sheet_name="Receitas", index=False)
 
 
 cartoes = carregar_json(ARQUIVO_CARTOES, CARTOES_INICIAIS)
@@ -438,7 +461,7 @@ if cmd_raw:
 
         elif acao == "pay_card_invoice":
             card_lbl = normalizar_meio(str(evento.get("cardLabel", "")))
-            mes_fat = str(evento.get("month", "")).strip()
+            mes_fat = normalizar_mes_ref(str(evento.get("month", "")))
             pago_fat = bool(evento.get("isPaid", True))
             if card_lbl and not df_despesas.empty:
                 mask = df_despesas["Meio Pagamento"] == card_lbl
@@ -451,7 +474,7 @@ if cmd_raw:
                     salvar_dados(df_despesas, df_receitas)
 
         elif acao == "toggle_fixed_paid":
-            m_ref = str(evento.get("month", "")).strip()
+            m_ref = normalizar_mes_ref(str(evento.get("month", "")))
             f_key = str(evento.get("fixedKey", "")).strip()
             meio_f = f_key.split("|", 1)[1] if "|" in f_key else f_key
             if m_ref and f_key and eh_debito_ou_pix(meio_f):
@@ -460,13 +483,27 @@ if cmd_raw:
 
         elif acao == "delete_row":
             idx_del = int(evento["rowIndex"])
+            delete_all = bool(evento.get("deleteAllInstallments", False))
             if evento.get("tx_type") == "income":
                 if 0 <= idx_del < len(df_receitas):
                     df_receitas = df_receitas.drop(index=idx_del).reset_index(drop=True)
                     salvar_dados(df_despesas, df_receitas)
             else:
                 if 0 <= idx_del < len(df_despesas):
-                    df_despesas = df_despesas.drop(index=idx_del).reset_index(drop=True)
+                    if delete_all:
+                        alvo = df_despesas.loc[idx_del]
+                        parc_str = str(alvo["Parcela"]).strip()
+                        total_p = parc_str.split("/")[1] if "/" in parc_str else ""
+                        mask_grupo = (
+                            (df_despesas["Data Compra"].astype(str) == str(alvo["Data Compra"]))
+                            & (df_despesas["Descrição"].astype(str) == str(alvo["Descrição"]))
+                            & (df_despesas["Meio Pagamento"].astype(str) == str(alvo["Meio Pagamento"]))
+                        )
+                        if total_p:
+                            mask_grupo = mask_grupo & df_despesas["Parcela"].astype(str).str.endswith(f"/{total_p}")
+                        df_despesas = df_despesas[~mask_grupo].reset_index(drop=True)
+                    else:
+                        df_despesas = df_despesas.drop(index=idx_del).reset_index(drop=True)
                     salvar_dados(df_despesas, df_receitas)
 
         elif acao in ("add_card", "update_card"):
@@ -561,14 +598,17 @@ if cmd_raw:
         st.query_params.clear()
         st.rerun()
 
-hoje_dt = datetime.today()
-meses_futuros = {f"{a:04d}-{m:02d}" for a, m in (avancar_meses(hoje_dt.year, hoje_dt.month, i) for i in range(0, 12))}
+# Apenas meses que realmente possuem lançamentos (mais o mês atual se não houver nenhum),
+# evitando que meses futuros excluídos continuem aparecendo na lista.
+hoje_mes = datetime.today().strftime("%Y-%m")
 meses_set = (
     set(df_despesas["Mês Referência"].dropna().astype(str))
     | set(df_receitas["Mês Referência"].dropna().astype(str))
-    | meses_futuros
 )
-meses_ordenados = sorted([m for m in meses_set if re.match(r"^\d{4}-\d{2}$", m)], reverse=True)
+meses_set = {m for m in meses_set if re.match(r"^\d{4}-\d{2}$", m)}
+if not meses_set:
+    meses_set.add(hoje_mes)
+meses_ordenados = sorted(meses_set)
 
 tx_payload = []
 for idx_row, row in df_despesas.iterrows():
@@ -582,6 +622,7 @@ for idx_row, row in df_despesas.iterrows():
         "amount": float(row["Valor"]),
         "desc": desc_v,
         "date": str(row["Data Referência"]),
+        "buyDate": str(row["Data Compra"]),
         "month": str(row["Mês Referência"]),
         "category": str(row["Categoria"]),
         "source": meio_v,

@@ -73,7 +73,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body class="bg-[#FDF8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased flex flex-col h-full">
 
-  <!-- TOP HEADER -->
+  <!-- TOP HEADER COM SELEÇÃO DE ANO + MÊS INTUITIVO -->
   <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-100 dark:border-slate-800 px-3 sm:px-6 py-2">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="flex items-center justify-between gap-2">
@@ -100,9 +100,11 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
-        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-500"></select>
+        <select id="year-filter-select" onchange="setYearFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-purple-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-500" title="Ano"></select>
 
-        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500">
+        <select id="month-filter-select" onchange="setMonthFilter(this.value)" class="flex-1 sm:flex-initial bg-slate-100 dark:bg-slate-800 border border-pink-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-pink-500" title="Mês"></select>
+
+        <select id="view-filter-select" onchange="setViewFilter(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-orange-200/60 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500" title="Visão">
           <option value="couple">Casal</option>
           <option value="p1">Natália</option>
           <option value="p2">Karen</option>
@@ -131,6 +133,32 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="bg-white dark:bg-slate-900 px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
       <div class="w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
       <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">Salvando e atualizando...</span>
+    </div>
+  </div>
+
+  <!-- MODAL: EXCLUIR LANÇAMENTO (PARCELA OU INTEIRO) -->
+  <div id="modal-delete-tx" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md tab-fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Excluir Lançamento</h3>
+        <button onclick="closeModal('modal-delete-tx')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="delete-tx-summary" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+        <div class="flex flex-col gap-2">
+          <button id="btn-delete-single" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+            <span>Excluir somente esta parcela</span>
+            <span class="text-[11px] font-semibold">1 item</span>
+          </button>
+          <button id="btn-delete-all" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm text-left flex items-center justify-between shadow-sm">
+            <span>Excluir lançamento inteiro (todas as parcelas)</span>
+            <span id="delete-all-badge" class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Tudo</span>
+          </button>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeModal('modal-delete-tx')" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-500">Cancelar</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -422,6 +450,18 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script>
     const INITIAL_DATA = __INITIAL_DATA_JSON__;
 
+    const NOMES_MESES = {
+      '01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr',
+      '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+      '09': 'Set', '10': 'Out', '11': 'Nov', '12': 'Dez'
+    };
+
+    function formatarMesBonito(ym) {
+      if (!ym || ym === 'all') return 'Todos os meses';
+      const [ano, mes] = ym.split('-');
+      return `${NOMES_MESES[mes] || mes}/${ano}`;
+    }
+
     function syncIframeHeight() {
       try {
         const parentWin = window.parent;
@@ -522,9 +562,13 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         <path d="M8.5 14.5a3.5 3.5 0 0 0 0-5"/><path d="M12 17a7 7 0 0 0 0-10"/><path d="M15.5 19.5a10.5 10.5 0 0 0 0-15"/>
       </svg>`;
 
+    const initMonth = INITIAL_DATA.initialMonth || 'all';
+    const initYear = initMonth !== 'all' && initMonth.includes('-') ? initMonth.split('-')[0] : 'all';
+
     const appState = {
       activeTab: INITIAL_DATA.initialTab || 'dashboard',
-      monthFilter: INITIAL_DATA.initialMonth || 'all',
+      yearFilter: initYear,
+      monthFilter: initMonth,
       viewFilter: 'couple',
       cardHolderFilter: 'Todos',
       incomePersonFilter: 'Todos',
@@ -577,8 +621,17 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       return BANK_LOGOS.itau;
     }
 
+    function getActiveReferenceMonth() {
+      if (appState.monthFilter !== 'all') return appState.monthFilter;
+      const yearMonths = appState.yearFilter !== 'all'
+        ? appState.months.filter(m => m.startsWith(appState.yearFilter + '-'))
+        : appState.months;
+      return yearMonths[0] || appState.months[0] || '';
+    }
+
     function getFilteredTransactions() {
       return appState.transactions.filter(tx => {
+        if (appState.yearFilter !== 'all' && !tx.month.startsWith(appState.yearFilter + '-')) return false;
         if (appState.monthFilter !== 'all' && tx.month !== appState.monthFilter) return false;
         if (appState.onlyPixFilter && !isPixTx(tx)) return false;
         if (appState.viewFilter === 'p1') return tx.parteNatalia > 0 || tx.quemRecebeu === 'Natália' || tx.quemRecebeu === 'Conjunto';
@@ -614,9 +667,18 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('header-page-title').textContent = cur.label;
       document.getElementById('header-subtitle').textContent = cur.subtitle;
 
+      const years = [...new Set(appState.months.map(m => m.split('-')[0]))].sort();
+      const yearSel = document.getElementById('year-filter-select');
+      yearSel.innerHTML = `<option value="all" ${appState.yearFilter === 'all' ? 'selected' : ''}>Todos anos</option>` +
+        years.map(y => `<option value="${y}" ${appState.yearFilter === y ? 'selected' : ''}>${y}</option>`).join('');
+
+      const monthsForYear = appState.yearFilter === 'all'
+        ? appState.months
+        : appState.months.filter(m => m.startsWith(appState.yearFilter + '-'));
+
       const monthSel = document.getElementById('month-filter-select');
       monthSel.innerHTML = `<option value="all" ${appState.monthFilter === 'all' ? 'selected' : ''}>Todos os meses</option>` +
-        appState.months.map(m => `<option value="${m}" ${appState.monthFilter === m ? 'selected' : ''}>${m}</option>`).join('');
+        monthsForYear.map(m => `<option value="${m}" ${appState.monthFilter === m ? 'selected' : ''}>${formatarMesBonito(m)}</option>`).join('');
     }
 
     function switchTab(id) {
@@ -624,8 +686,21 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       renderAll();
     }
 
+    function setYearFilter(val) {
+      appState.yearFilter = val;
+      if (val !== 'all' && appState.monthFilter !== 'all' && !appState.monthFilter.startsWith(val + '-')) {
+        appState.monthFilter = 'all';
+      }
+      appState.bankInvoiceReal = null;
+      renderAll();
+    }
+
     function setMonthFilter(val) {
       appState.monthFilter = val;
+      if (val !== 'all' && val.includes('-')) {
+        appState.yearFilter = val.split('-')[0];
+      }
+      appState.bankInvoiceReal = null;
       renderAll();
     }
 
@@ -751,7 +826,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const balNat = recNat - despNat;
       const balKar = recKar - despKar;
 
-      // Só entram no acerto gastos compartilhados (60/40 ou 50/50) pagos individualmente por Natália ou Karen
       const sharedExpenses = expenses.filter(e => {
         const div = (e.divisao || '').toLowerCase();
         const isShared = div.includes('60/40') || div.includes('50/50') || div.includes('proporcional') || div.includes('igual');
@@ -989,7 +1063,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const visibleCards = appState.cards.filter(c => appState.cardHolderFilter === 'Todos' || c.holder === appState.cardHolderFilter);
       const selectedCard = appState.cards.find(c => c.id === appState.selectedCardId) || visibleCards[0] || appState.cards[0];
 
-      const monthFilter = appState.monthFilter !== 'all' ? appState.monthFilter : (appState.months[0] || '');
+      const monthFilter = getActiveReferenceMonth();
       const cardTxs = selectedCard
         ? appState.transactions.filter(t => t.type === 'expense' && t.source === selectedCard.label && (!monthFilter || t.month === monthFilter))
         : [];
@@ -1048,7 +1122,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                     </div>
                     <div class="flex items-end justify-between mt-2">
                       <div>
-                        <span class="block text-[10px] uppercase text-white/75">Fatura ${monthFilter || 'Geral'}</span>
+                        <span class="block text-[10px] uppercase text-white/75">Fatura ${formatarMesBonito(monthFilter)}</span>
                         <span class="font-display font-extrabold text-base sm:text-lg">${formatBRL(sumCard)}</span>
                       </div>
                       <span class="text-xs font-bold px-2 py-0.5 rounded-full ${fatPaga ? 'bg-emerald-400/30 text-white' : 'bg-black/25 text-amber-200'}">
@@ -1087,7 +1161,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Fatura — ${selectedCard.label}</h3>
-                  <p class="text-xs text-slate-500">Fechamento dia ${selectedCard.closingDay} • Vencimento dia ${selectedCard.dueDay} • Mês: ${monthFilter || 'Todos'}</p>
+                  <p class="text-xs text-slate-500">Fechamento dia ${selectedCard.closingDay} • Vencimento dia ${selectedCard.dueDay} • Mês: ${formatarMesBonito(monthFilter)}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   ${cardTxs.length > 0 ? `
@@ -1207,7 +1281,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderRecurring() {
-      const mesRef = appState.monthFilter !== 'all' ? appState.monthFilter : (appState.months[0] || '');
+      const mesRef = getActiveReferenceMonth();
       const paidMap = (appState.paidFixedByMonth && appState.paidFixedByMonth[mesRef]) || {};
 
       return `
@@ -1239,7 +1313,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais (${mesRef || 'Mês'})</h3>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais (${formatarMesBonito(mesRef)})</h3>
                 <p class="text-[11px] text-slate-500">Fixos em Débito/Pix podem ser marcados como pagos; cartões seguem a fatura</p>
               </div>
               <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Despesa Fixa</button>
@@ -1549,14 +1623,34 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     function toggleFixedPaid(monthRef, encodedKey, paidVal) {
       sendActionToStreamlit({
         action: 'toggle_fixed_paid',
-        month: monthRef || (appState.months[0] || ''),
+        month: monthRef || getActiveReferenceMonth(),
         fixedKey: decodeURIComponent(encodedKey),
         isPaid: paidVal
       });
     }
 
     function requestDeleteRow(txType, rowIndex) {
-      sendActionToStreamlit({ action: 'delete_row', tx_type: txType, rowIndex });
+      const tx = appState.transactions.find(item => item.type === txType && item.rowIndex === rowIndex);
+      if (!tx || txType === 'income' || !tx.parcela || tx.parcela === '1/1' || !tx.parcela.includes('/')) {
+        sendActionToStreamlit({ action: 'delete_row', tx_type: txType, rowIndex, deleteAllInstallments: false });
+        return;
+      }
+
+      const totalParc = tx.parcela.split('/')[1] || '';
+      document.getElementById('delete-tx-summary').innerHTML =
+        `O lançamento <strong>${tx.desc}</strong> (${tx.source}) é parcelado em <strong>${tx.parcela}</strong>. Deseja excluir apenas esta parcela ou todo o parcelamento?`;
+      document.getElementById('delete-all-badge').textContent = `${totalParc} parcelas`;
+
+      document.getElementById('btn-delete-single').onclick = () => {
+        closeModal('modal-delete-tx');
+        sendActionToStreamlit({ action: 'delete_row', tx_type: txType, rowIndex, deleteAllInstallments: false });
+      };
+      document.getElementById('btn-delete-all').onclick = () => {
+        closeModal('modal-delete-tx');
+        sendActionToStreamlit({ action: 'delete_row', tx_type: txType, rowIndex, deleteAllInstallments: true });
+      };
+
+      openModal('modal-delete-tx');
     }
 
     function deleteFixedIncome(idx) {
