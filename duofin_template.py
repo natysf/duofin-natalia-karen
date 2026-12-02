@@ -73,7 +73,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body class="bg-[#FDF8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased flex flex-col h-full">
 
-  <!-- TOP HEADER COM SELEÇÃO DE ANO + MÊS INTUITIVO -->
+  <!-- TOP HEADER -->
   <header class="shrink-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-100 dark:border-slate-800 px-3 sm:px-6 py-2">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="flex items-center justify-between gap-2">
@@ -136,7 +136,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- MODAL: EXCLUIR LANÇAMENTO (PARCELA OU INTEIRO) -->
+  <!-- MODAL: EXCLUIR LANÇAMENTO -->
   <div id="modal-delete-tx" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md tab-fade">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
@@ -597,6 +597,19 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       return Boolean(tx.isPaid);
     }
 
+    function getCoupleShare(tx) {
+      if (tx.type === 'income') {
+        return tx.quemRecebeu === 'Conjunto' ? (tx.amount || 0) : 0;
+      }
+      const div = (tx.divisao || '').toLowerCase();
+      if (div.includes('casal') || tx.pagador === 'Casal') {
+        return tx.amount || 0;
+      }
+      const nat = tx.parteNatalia || 0;
+      const kar = tx.parteKaren || 0;
+      return (nat > 0 && kar > 0) ? (tx.amount || 0) : 0;
+    }
+
     function renderCoupleAvatar() {
       const slot = document.getElementById('couple-avatar-slot');
       if (!slot) return;
@@ -730,6 +743,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       const paidFlag = isPaidTx(tx);
       const canManualToggle = !isIncome && tx.rowIndex !== undefined && isDebitOrPixSource(tx.source);
       const iconFn = detectBankIcon(tx.source, pixFlag && !isIncome);
+      const casalVal = !isIncome ? getCoupleShare(tx) : 0;
+      const temDetalhePartes = !isIncome && ((tx.parteNatalia || 0) > 0 || (tx.parteKaren || 0) > 0 || casalVal > 0);
 
       const badgeColor = isIncome
         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
@@ -744,8 +759,8 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
         : 'Pendente';
 
       return `
-        <div class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-pink-50/40 dark:hover:bg-slate-800/40 transition">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-start sm:items-center justify-between gap-2.5 px-4 sm:px-5 py-3 hover:bg-pink-50/40 dark:hover:bg-slate-800/40 transition">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
             ${iconFn(34)}
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -761,6 +776,13 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <span>•</span>
                 <span>${tx.category}</span>
               </div>
+              ${temDetalhePartes ? `
+                <div class="flex items-center gap-2 text-[10px] font-semibold mt-1 flex-wrap text-slate-600 dark:text-slate-300">
+                  <span class="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">Natália: ${formatBRL(tx.parteNatalia || 0)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300">Karen: ${formatBRL(tx.parteKaren || 0)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">Casal: ${formatBRL(casalVal)}</span>
+                </div>
+              ` : ''}
             </div>
           </div>
 
@@ -780,6 +802,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             ) : ''}
 
             <div class="text-right mx-1">
+              <span class="block text-[9px] font-bold uppercase text-slate-400">Total</span>
               <p class="font-display font-bold text-xs sm:text-sm ${isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
                 ${isIncome ? '+' : '-'} ${formatBRL(tx.amount)}
               </p>
@@ -1226,6 +1249,12 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderExpenses() {
       const filteredBase = getFilteredTransactions();
+      const expensesOnly = filteredBase.filter(t => t.type === 'expense');
+      const totalExpenseAll = expensesOnly.reduce((s, t) => s + t.amount, 0);
+      const totalNatPart = expensesOnly.reduce((s, t) => s + (t.parteNatalia || 0), 0);
+      const totalKarPart = expensesOnly.reduce((s, t) => s + (t.parteKaren || 0), 0);
+      const totalCasalShare = expensesOnly.reduce((s, t) => s + getCoupleShare(t), 0);
+
       const allIncomes = filteredBase.filter(t => t.type === 'income');
       const incomesFiltered = allIncomes.filter(r =>
         appState.incomePersonFilter === 'Todos' || r.quemRecebeu === appState.incomePersonFilter
@@ -1235,6 +1264,26 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-5 tab-fade">
+          <!-- RESUMO DE VALORES: TOTAL, NATÁLIA, KAREN E CASAL -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <span class="text-[10px] font-bold uppercase text-slate-500">Valor Total (Despesas)</span>
+              <p class="font-display font-extrabold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">${formatBRL(totalExpenseAll)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-purple-100 dark:border-slate-800 shadow-sm">
+              <span class="text-[10px] font-bold uppercase text-purple-600">Minha Parte (Natália)</span>
+              <p class="font-display font-extrabold text-base sm:text-lg text-purple-700 dark:text-purple-300 mt-0.5">${formatBRL(totalNatPart)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-pink-100 dark:border-slate-800 shadow-sm">
+              <span class="text-[10px] font-bold uppercase text-pink-600">Parte da Karen</span>
+              <p class="font-display font-extrabold text-base sm:text-lg text-pink-600 dark:text-pink-400 mt-0.5">${formatBRL(totalKarPart)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-orange-100 dark:border-slate-800 shadow-sm">
+              <span class="text-[10px] font-bold uppercase text-orange-600">No Casal (Compartilhado)</span>
+              <p class="font-display font-extrabold text-base sm:text-lg text-orange-600 dark:text-orange-400 mt-0.5">${formatBRL(totalCasalShare)}</p>
+            </div>
+          </div>
+
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/40 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1261,7 +1310,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Extrato Completo</h3>
-                <p class="text-xs text-slate-500">${allTxs.length} registro(s) • Cartões ficam pagos ao pagar a fatura; Pix/Débito via check</p>
+                <p class="text-xs text-slate-500">${allTxs.length} registro(s) • Valor total + partes da Natália, Karen e Casal</p>
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="toggleOnlyPixFilter()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${

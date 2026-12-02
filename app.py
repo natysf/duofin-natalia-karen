@@ -100,7 +100,6 @@ def carregar_foto_casal_b64():
 
 
 def normalizar_mes_ref(val: str) -> str:
-    """Converte '2027-1' ou '01/2027' ou '2027-01-01' para '2027-01'."""
     s = str(val or "").strip()
     if not s or s.lower() == "nan":
         return ""
@@ -598,8 +597,6 @@ if cmd_raw:
         st.query_params.clear()
         st.rerun()
 
-# Apenas meses que realmente possuem lançamentos (mais o mês atual se não houver nenhum),
-# evitando que meses futuros excluídos continuem aparecendo na lista.
 hoje_mes = datetime.today().strftime("%Y-%m")
 meses_set = (
     set(df_despesas["Mês Referência"].dropna().astype(str))
