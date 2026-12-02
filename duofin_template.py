@@ -136,6 +136,79 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- MODAL: EDITAR DESPESA FIXA A PARTIR DE UM MÊS -->
+  <div id="modal-edit-fixed" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] overflow-y-auto tab-fade">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Editar Gasto Fixo</h3>
+        <button onclick="closeModal('modal-edit-fixed')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleUpdateFixedExpense(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-fix-idx" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">A partir de qual mês (AAAA-MM)</label>
+            <input type="text" required id="edit-fix-start-month" placeholder="2027-02" pattern="\d{4}-\d{2}" class="w-full px-3 py-2 rounded-xl bg-purple-50/70 dark:bg-slate-800 border border-purple-200 dark:border-slate-700 text-sm font-bold text-purple-900 dark:text-purple-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor (R$)</label>
+            <input type="number" step="any" min="0.01" required id="edit-fix-amount" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700">
+          Os meses anteriores a este mês continuam com a regra antiga no histórico. A partir do mês informado, passa a valer a nova configuração.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Descrição</label>
+          <input type="text" required id="edit-fix-desc" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Categoria</label>
+            <select id="edit-fix-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cartão / Débito / Pix</label>
+            <select id="edit-fix-source" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Divisão</label>
+            <select id="edit-fix-division" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="Proporcional (60/40)">60/40</option>
+              <option value="Igual (50/50)">50/50</option>
+              <option value="Individual - Natália">Natália</option>
+              <option value="Individual - Karen">Karen</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Pagador</label>
+            <select id="edit-fix-paidby" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="Natália">Natália</option>
+              <option value="Karen">Karen</option>
+              <option value="Casal">Casal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Dia do mês</label>
+            <input type="number" min="1" max="31" step="1" required id="edit-fix-day" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modal-edit-fixed')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold duofin-gradient text-white">Salvar Regra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: EXCLUIR LANÇAMENTO -->
   <div id="modal-delete-tx" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md tab-fade">
@@ -1264,7 +1337,6 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       return `
         <div class="space-y-5 tab-fade">
-          <!-- RESUMO DE VALORES: TOTAL, NATÁLIA, KAREN E CASAL -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <span class="text-[10px] font-bold uppercase text-slate-500">Valor Total (Despesas)</span>
@@ -1329,6 +1401,44 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
       `;
     }
 
+    function openEditFixedModal(idx) {
+      const r = appState.recurring[idx];
+      if (!r) return;
+      const defaultStart = getActiveReferenceMonth() || r.inicio_mes || new Date().toISOString().slice(0, 7);
+      document.getElementById('edit-fix-idx').value = idx;
+      document.getElementById('edit-fix-start-month').value = defaultStart;
+      document.getElementById('edit-fix-amount').value = r.valor;
+      document.getElementById('edit-fix-desc').value = r.descricao;
+      document.getElementById('edit-fix-day').value = r.dia_mes || 10;
+
+      const catSel = document.getElementById('edit-fix-category');
+      catSel.innerHTML = appState.categories.map(c => `<option value="${c}" ${c === r.categoria ? 'selected' : ''}>${c}</option>`).join('');
+
+      const srcSel = document.getElementById('edit-fix-source');
+      const srcList = [...new Set([...appState.cards.map(c => c.label), 'Pix', r.meio].filter(Boolean))];
+      srcSel.innerHTML = srcList.map(s => `<option value="${s}" ${s === r.meio ? 'selected' : ''}>${s}</option>`).join('');
+
+      document.getElementById('edit-fix-division').value = r.divisao || 'Proporcional (60/40)';
+      document.getElementById('edit-fix-paidby').value = r.pagador || 'Natália';
+      openModal('modal-edit-fixed');
+    }
+
+    function handleUpdateFixedExpense(e) {
+      e.preventDefault();
+      sendActionToStreamlit({
+        action: 'update_fixed_expense',
+        idx: parseInt(document.getElementById('edit-fix-idx').value, 10),
+        startMonth: document.getElementById('edit-fix-start-month').value.trim(),
+        amount: parseFloat(document.getElementById('edit-fix-amount').value) || 0,
+        desc: document.getElementById('edit-fix-desc').value.trim(),
+        category: document.getElementById('edit-fix-category').value,
+        source: document.getElementById('edit-fix-source').value,
+        division: document.getElementById('edit-fix-division').value,
+        paidBy: document.getElementById('edit-fix-paidby').value,
+        dayOfMonth: parseInt(document.getElementById('edit-fix-day').value, 10) || 10
+      });
+    }
+
     function renderRecurring() {
       const mesRef = getActiveReferenceMonth();
       const paidMap = (appState.paidFixedByMonth && appState.paidFixedByMonth[mesRef]) || {};
@@ -1363,7 +1473,7 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Despesas Fixas Mensais (${formatarMesBonito(mesRef)})</h3>
-                <p class="text-[11px] text-slate-500">Fixos em Débito/Pix podem ser marcados como pagos; cartões seguem a fatura</p>
+                <p class="text-[11px] text-slate-500">Edite uma regra a partir de um mês mantendo o histórico anterior intacto</p>
               </div>
               <button onclick="openTransactionModal('expense')" class="px-3 py-1.5 rounded-xl duofin-gradient text-white text-xs font-bold">+ Despesa Fixa</button>
             </div>
@@ -1373,6 +1483,9 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                 const estaPago = Boolean(paidMap[chaveFix]);
                 const podeMarcar = isDebitOrPixSource(r.meio);
                 const ehPix = `${r.meio} ${r.descricao}`.toLowerCase().includes('pix');
+                const vigTxt = r.inicio_mes
+                  ? (r.fim_mes ? `${r.inicio_mes} até ${r.fim_mes}` : `A partir de ${r.inicio_mes}`)
+                  : 'Todo o histórico';
                 return `
                   <div class="flex items-center justify-between gap-2 px-4 py-3">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -1388,13 +1501,15 @@ DUOFIN_HTML_TEMPLATE = r"""<!DOCTYPE html>
                         <div class="flex items-center gap-1.5 flex-wrap">
                           <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${r.descricao} <span class="text-xs font-normal text-slate-400">(Dia ${r.dia_mes})</span></p>
                           ${ehPix ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-[10px] font-bold text-teal-700">Pix</span>` : ''}
+                          <span class="px-1.5 py-0.5 rounded bg-purple-50 text-[10px] font-semibold text-purple-700">${vigTxt}</span>
                         </div>
                         <p class="text-[11px] text-slate-500">${r.categoria} • ${r.divisao} • ${r.meio}</p>
                       </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white">- ${formatBRL(r.valor)}</span>
-                      <button onclick="deleteFixedExpense(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white mr-1">- ${formatBRL(r.valor)}</span>
+                      <button onclick="openEditFixedModal(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-pink-600 hover:bg-pink-50" title="Editar regra a partir de um mês"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      <button onclick="deleteFixedExpense(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </div>
                   </div>
                 `;

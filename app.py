@@ -153,6 +153,15 @@ def avancar_meses(ano: int, mes: int, qtd: int):
     return ano + (total // 12), (total % 12) + 1
 
 
+def mes_anterior_ym(ym: str) -> str:
+    norm = normalizar_mes_ref(ym)
+    if not re.match(r"^\d{4}-\d{2}$", norm):
+        return ""
+    ano, mes = map(int, norm.split("-"))
+    ano_a, mes_a = avancar_meses(ano, mes, -1)
+    return f"{ano_a:04d}-{mes_a:02d}"
+
+
 def montar_data_segura(ano: int, mes: int, dia: int):
     if mes == 2:
         bissexto = (ano % 4 == 0 and ano % 100 != 0) or (ano % 400 == 0)
@@ -174,6 +183,31 @@ def calcular_partes(valor: float, divisao: str):
     if divisao in ("Individual - Natália", "Individual - Eu"):
         return round(valor, 2), 0.0
     return 0.0, round(valor, 2)
+
+
+def regra_fixa_valida_no_mes(rec: dict, mes_ref: str) -> bool:
+    if not rec.get("ativo", True):
+        return False
+    ini = normalizar_mes_ref(rec.get("inicio_mes", ""))
+    fim = normalizar_mes_ref(rec.get("fim_mes", ""))
+    if ini and mes_ref < ini:
+        return False
+    if fim and mes_ref > fim:
+        return False
+    return True
+
+
+def selecionar_recorrentes_do_mes(recorrentes_lista: list, mes_ref: str) -> list:
+    escolhidas = {}
+    for rec in recorrentes_lista:
+        if not regra_fixa_valida_no_mes(rec, mes_ref):
+            continue
+        chave = f"{rec.get('descricao', '')}|{normalizar_meio(rec.get('meio', ''))}"
+        ini_atual = normalizar_mes_ref(rec.get("inicio_mes", ""))
+        existente = escolhidas.get(chave)
+        if not existente or ini_atual >= normalizar_mes_ref(existente.get("inicio_mes", "")):
+            escolhidas[chave] = rec
+    return list(escolhidas.values())
 
 
 def calcular_data_referencia_cartao(dt_compra: datetime, parcela_idx: int, cartao_obj: dict) -> datetime:
@@ -348,6 +382,8 @@ if cmd_raw:
                         "divisao": evento["division"],
                         "meio": meio_n,
                         "dia_mes": int(dt.day),
+                        "inicio_mes": dt.strftime("%Y-%m"),
+                        "fim_mes": "",
                         "ativo": True,
                     })
                     salvar_json(ARQUIVO_RECORRENTES, recorrentes)
@@ -396,6 +432,39 @@ if cmd_raw:
                     df_receitas = pd.concat([df_receitas, nova_r], ignore_index=True)
                     salvar_dados(df_despesas, df_receitas)
                     mes_inicial = dt.strftime("%Y-%m")
+
+        elif acao == "update_fixed_expense":
+            idx_fe = int(evento["idx"])
+            if 0 <= idx_fe < len(recorrentes):
+                antiga = dict(recorrentes[idx_fe])
+                inicio_novo = normalizar_mes_ref(evento.get("startMonth", "")) or datetime.today().strftime("%Y-%m")
+                nova_regra = {
+                    "descricao": str(evento.get("desc", antiga.get("descricao", ""))).strip(),
+                    "categoria": str(evento.get("category", antiga.get("categoria", "Outros"))).strip(),
+                    "valor": round(float(evento.get("amount", antiga.get("valor", 0)) or 0), 2),
+                    "pagador": str(evento.get("paidBy", antiga.get("pagador", "Natália"))).strip(),
+                    "divisao": str(evento.get("division", antiga.get("divisao", "Proporcional (60/40)"))).strip(),
+                    "meio": normalizar_meio(str(evento.get("source", antiga.get("meio", "")))),
+                    "dia_mes": max(1, min(31, int(evento.get("dayOfMonth", antiga.get("dia_mes", 10))))),
+                    "inicio_mes": inicio_novo,
+                    "fim_mes": "",
+                    "ativo": True,
+                }
+
+                ini_antiga = normalizar_mes_ref(antiga.get("inicio_mes", ""))
+                fim_antiga = normalizar_mes_ref(antiga.get("fim_mes", ""))
+
+                if not ini_antiga or inicio_novo > ini_antiga:
+                    # Preserva a regra antiga no histórico até o mês anterior a inicio_novo
+                    antiga["fim_mes"] = mes_anterior_ym(inicio_novo)
+                    recorrentes[idx_fe] = antiga
+                    recorrentes.append(nova_regra)
+                else:
+                    # Caso edite a partir do próprio mês de início (ou anterior), mantém fim_mes original se houver
+                    nova_regra["fim_mes"] = fim_antiga
+                    recorrentes[idx_fe] = nova_regra
+
+                salvar_json(ARQUIVO_RECORRENTES, recorrentes)
 
         elif acao == "edit_row":
             idx_ed = int(evento["rowIndex"])
@@ -636,9 +705,7 @@ for idx_row, row in df_despesas.iterrows():
 for mes_ref in meses_ordenados:
     ano_m, num_m = mes_ref.split("-")
     paid_m_dict = pagos_mes.get(mes_ref, {})
-    for rec in recorrentes:
-        if not rec.get("ativo", True):
-            continue
+    for rec in selecionar_recorrentes_do_mes(recorrentes, mes_ref):
         meio_r = normalizar_meio(rec["meio"])
         chave_r = f"{rec['descricao']}|{meio_r}"
         ja_tem = (
